@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 客戶開發行動計畫 · v0508</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bd: #3b82f6;       --bd-bg: #eff6ff;       --bd-deep: #1e40af;
+    --media: #8b5cf6;    --media-bg: #f5f3ff;    --media-deep: #6b21a8;
+    --content: #f97316;  --content-bg: #fff7ed;  --content-deep: #9a3412;
+    --ops: #10b981;      --ops-bg: #ecfdf5;      --ops-deep: #065f46;
+    --ink: #1d1d1f;      --ink-2: #57534e;       --ink-3: #6e6e73;       --ink-4: #86868b;
+    --line: #e5e5ea;     --line-soft: #f0f0f3;   --bg: #f5f5f7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+  }
+  .eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+
+  /* ═══ Header ═══ */
+  .topbar { background: rgba(255,255,255,0.85); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 60; }
+  .topbar-row { display: flex; align-items: center; gap: 24px; padding: 14px 28px; max-width: 1240px; margin: 0 auto; }
+  .topbar-brand h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .topbar-brand small { display: block; font-size: 11px; color: var(--ink-3); letter-spacing: 0.18em; text-transform: uppercase; margin-top: 2px; }
+  .topbar-tabs { display: flex; gap: 4px; margin-left: auto; background: #ececef; padding: 4px; border-radius: 12px; }
+  .topbar-tabs button { padding: 8px 16px; border: none; background: none; font-size: 13px; font-weight: 500; color: var(--ink-3); border-radius: 8px; cursor: pointer; font-family: inherit; transition: all 0.18s; }
+  .topbar-tabs button:hover { color: var(--ink); }
+  .topbar-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .topbar-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-4); }
+  .save-pill { padding: 5px 11px; border-radius: 999px; background: #ecfdf5; color: #047857; font-weight: 500; }
+
+  .pane { display: none; padding: 36px 0 80px; }
+  .pane.active { display: block; }
+
+  /* ═══ Hero (Dimension view top) ═══ */
+  .hero-wrap { background: linear-gradient(180deg, #fff 0%, transparent 100%); padding: 0 0 36px; }
+  .hero { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: start; }
+  .hero h2 { font-size: 40px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; margin: 14px 0 12px; color: #0c1f17; }
+  .hero p.lead { font-size: 16px; color: var(--ink-2); line-height: 1.55; max-width: 540px; }
+  .hero-stat { background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: #fff; border-radius: 24px; padding: 28px 36px; min-width: 240px; text-align: center; box-shadow: 0 12px 32px rgba(4,120,87,0.25); }
+  .hero-stat .lbl { font-size: 11px; letter-spacing: 0.2em; opacity: 0.7; text-transform: uppercase; }
+  .hero-stat .pct { font-size: 60px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .hero-stat .frac { font-size: 13px; opacity: 0.85; }
+  .hero-stat .week { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 12px; opacity: 0.85; }
+  .hero-stat .week strong { color: #6ee7b7; }
+
+  /* ═══ Section title ═══ */
+  .section { margin-top: 40px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.16em; margin: 0; }
+  .section-sub { font-size: 12px; color: var(--ink-4); }
+
+  /* ═══ Timeline strip ═══ */
+  .tl { background: #fff; border-radius: 18px; padding: 22px 24px; border: 1px solid var(--line-soft); }
+  .tl-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .tl-cell { text-align: center; padding: 12px 6px; border-radius: 12px; cursor: pointer; transition: background 0.15s; border: 1px solid transparent; }
+  .tl-cell:hover { background: #fafafa; }
+  .tl-cell.is-current { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #6ee7b7; }
+  .tl-num { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #fff; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; }
+  .tl-cell.is-current .tl-num { background: var(--ops); box-shadow: 0 4px 12px rgba(16,185,129,0.4); }
+  .tl-theme { font-size: 12px; font-weight: 600; margin-top: 8px; color: var(--ink); }
+  .tl-bar { height: 4px; background: #e5e5ea; border-radius: 2px; margin: 8px 6px 6px; overflow: hidden; }
+  .tl-fill { height: 100%; background: var(--ops); transition: width 0.3s; }
+  .tl-frac { font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+
+  /* ═══ FOUR DIMENSION CARDS (the heart of homepage) ═══ */
+  .dim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .dim-card { background: #fff; border-radius: 22px; border: 1px solid var(--line-soft); overflow: hidden; transition: all 0.2s; cursor: pointer; }
+  .dim-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.06); }
+  .dim-card.open { box-shadow: 0 16px 48px rgba(0,0,0,0.08); border-color: transparent; }
+  .dim-card-head { padding: 24px 28px; display: flex; align-items: flex-start; gap: 18px; position: relative; }
+  .dim-icon {
+    width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; flex-shrink: 0; color: #fff;
+  }
+  .dim-card.dim-BD .dim-icon { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+  .dim-card.dim-Media .dim-icon { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+  .dim-card.dim-Content .dim-icon { background: linear-gradient(135deg, #fb923c, #f97316); }
+  .dim-card.dim-Ops .dim-icon { background: linear-gradient(135deg, #34d399, #10b981); }
+  .dim-info { flex: 1; min-width: 0; }
+  .dim-info .dim-eng { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+  .dim-card.dim-BD .dim-eng { color: var(--bd); }
+  .dim-card.dim-Media .dim-eng { color: var(--media); }
+  .dim-card.dim-Content .dim-eng { color: var(--content); }
+  .dim-card.dim-Ops .dim-eng { color: var(--ops); }
+  .dim-info h3 { font-size: 22px; font-weight: 600; margin: 4px 0 6px; letter-spacing: -0.01em; color: var(--ink); }
+  .dim-info .dim-desc { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .dim-pct-wrap { text-align: right; flex-shrink: 0; }
+  .dim-pct-num { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .dim-card.dim-BD .dim-pct-num { color: var(--bd); }
+  .dim-card.dim-Media .dim-pct-num { color: var(--media); }
+  .dim-card.dim-Content .dim-pct-num { color: var(--content); }
+  .dim-card.dim-Ops .dim-pct-num { color: var(--ops); }
+  .dim-pct-frac { font-size: 11px; color: var(--ink-4); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .dim-card-foot { padding: 0 28px 22px; }
+  .dim-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .dim-bar > div { height: 100%; transition: width 0.4s; }
+  .dim-card.dim-BD .dim-bar > div { background: var(--bd); }
+  .dim-card.dim-Media .dim-bar > div { background: var(--media); }
+  .dim-card.dim-Content .dim-bar > div { background: var(--content); }
+  .dim-card.dim-Ops .dim-bar > div { background: var(--ops); }
+  .dim-meta { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .dim-chip { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: #f5f5f7; color: var(--ink-3); font-weight: 500; }
+  .dim-chip.hot { background: #fef3c7; color: #92400e; }
+  .dim-expand-hint { font-size: 12px; color: var(--ink-4); margin-top: 14px; display: flex; align-items: center; gap: 6px; }
+  .dim-card.open .dim-expand-hint .chev { transform: rotate(90deg); }
+  .chev { display: inline-block; transition: transform 0.2s; color: #c7c7cc; }
+
+  /* ═══ Dimension detail panel (slides under selected card) ═══ */
+  .dim-detail { display: none; background: #fff; border-radius: 22px; border: 1px solid var(--line-soft); padding: 28px 30px; margin-top: 18px; }
+  .dim-detail.is-open { display: block; }
+  .dim-detail-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line-soft); }
+  .dim-detail-head h3 { font-size: 22px; font-weight: 600; margin: 0; }
+  .dim-detail-close { margin-left: auto; padding: 6px 14px; background: #f5f5f7; border: none; border-radius: 999px; font-size: 12px; cursor: pointer; color: var(--ink-3); font-family: inherit; }
+  .dim-detail-close:hover { background: #ececef; }
+
+  .dim-month { background: #fafafa; border: 1px solid var(--line-soft); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .dim-month-head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; cursor: pointer; user-select: none; transition: background 0.15s; }
+  .dim-month-head:hover { background: #f5f5f7; }
+  .dim-month.is-current .dim-month-head { background: linear-gradient(90deg, rgba(16,185,129,0.06), transparent); }
+  .dim-month-num { width: 38px; height: 38px; border-radius: 12px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+  .dim-month.is-current .dim-month-num { background: var(--ops); }
+  .dim-month-info { flex: 1; min-width: 0; }
+  .dim-month-info h4 { margin: 0; font-size: 15px; font-weight: 600; }
+  .dim-month-info .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .dim-month-prog { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-3); padding: 4px 12px; background: #fff; border: 1px solid var(--line); border-radius: 999px; flex-shrink: 0; }
+  .dim-month-prog.done { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+  .dim-month-body { display: none; padding: 4px 20px 20px; }
+  .dim-month.open .dim-month-body { display: block; }
+  .dim-month.open .dim-month-head .chev { transform: rotate(90deg); }
+  .dim-week-block { background: #fff; border: 1px solid var(--line-soft); border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+  .dim-week-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .dim-week-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #1d1d1f; color: #fff; letter-spacing: 0.05em; }
+  .dim-week-date { font-size: 11px; color: var(--ink-4); }
+  .dim-week-goal { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .dim-task { display: flex; align-items: flex-start; gap: 10px; padding: 8px 4px; border-radius: 8px; transition: background 0.1s; }
+  .dim-task:hover { background: #fafafa; }
+  .dim-task input[type=checkbox] { margin-top: 3px; accent-color: var(--ops); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+  .dim-task-text { flex: 1; font-size: 13px; line-height: 1.55; color: var(--ink); }
+  .dim-task.done .dim-task-text { text-decoration: line-through; opacity: 0.5; }
+  .dim-task .empty-mark { font-size: 11px; color: var(--ink-4); padding: 12px 4px; }
+
+  /* ═══ Owner Pick Badge (re-used everywhere) ═══ */
+  .owner-pick {
+    width: 22px; height: 22px; min-width: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; cursor: pointer; user-select: none;
+    border: 1px solid transparent; flex-shrink: 0;
+    transition: transform 0.1s ease, box-shadow 0.15s;
+    font-family: inherit; padding: 0;
+    background: #f5f5f7; color: #c0c0c5;
+  }
+  .owner-pick:hover { transform: scale(1.18); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .owner-pick.owner-A { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+  .owner-pick.owner-B { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+  .owner-pick.owner-C { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+  .owner-pick.owner-T { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .owner-pick.owner-empty { border-color: #e5e5ea; }
+
+  .owner-legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 12px 16px; background: #fafafa; border-radius: 12px; font-size: 12px; color: var(--ink-3); margin-bottom: 18px; }
+  .owner-legend strong { color: var(--ink); margin-right: 4px; }
+  .owner-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* ═══ Segments / Tier matrix (Tab 3) ═══ */
+  .seg-intro { background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 18px; padding: 22px 26px; margin-bottom: 24px; display: flex; gap: 18px; align-items: center; }
+  .seg-intro-icon { font-size: 32px; flex-shrink: 0; }
+  .seg-intro h3 { font-size: 17px; font-weight: 600; margin: 0 0 4px; color: #78350f; }
+  .seg-intro p { font-size: 13px; color: #92400e; margin: 0; line-height: 1.55; }
+
+  .seg-row-head { display: grid; grid-template-columns: 200px repeat(3, 1fr); gap: 12px; padding: 12px 0; font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.12em; }
+  .seg-row-head > div { padding: 0 8px; }
+  .seg-row-head .tier-A { color: #d97706; }
+  .seg-row-head .tier-B { color: var(--bd); }
+  .seg-row-head .tier-C { color: var(--ink-3); }
+
+  .seg-row { display: grid; grid-template-columns: 200px repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .seg-label { background: #1d1d1f; color: #fff; border-radius: 14px; padding: 18px 18px; }
+  .seg-label .seg-num { font-size: 11px; opacity: 0.5; letter-spacing: 0.2em; }
+  .seg-label h4 { font-size: 16px; font-weight: 600; margin: 4px 0 8px; }
+  .seg-label .seg-driver { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.12); display: inline-block; }
+  .seg-label p { font-size: 12px; opacity: 0.7; line-height: 1.5; margin: 8px 0 0; }
+  .seg-cell { background: #fff; border: 1px solid var(--line-soft); border-radius: 14px; padding: 16px; transition: transform 0.15s, box-shadow 0.15s; }
+  .seg-cell:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,0.05); }
+  .seg-cell .tier-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 5px; letter-spacing: 0.05em; }
+  .seg-cell.tier-A .tier-tag { background: #fef3c7; color: #b45309; }
+  .seg-cell.tier-B .tier-tag { background: #dbeafe; color: var(--bd-deep); }
+  .seg-cell.tier-C .tier-tag { background: #f5f5f7; color: var(--ink-3); }
+  .seg-cell h5 { font-size: 14px; font-weight: 600; margin: 8px 0 6px; }
+  .seg-cell .seg-cell-desc { font-size: 12px; color: var(--ink-2); line-height: 1.5; min-height: 36px; }
+  .seg-cell .seg-cell-stat { font-size: 11px; color: var(--ink-4); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+
+  .meta-card { background: #fff; border: 1px solid var(--line-soft); border-radius: 18px; padding: 22px 24px; }
+  .meta-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .meta-card-head h3 { font-size: 16px; font-weight: 600; margin: 0; }
+  .meta-card-head .meta-status { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-weight: 500; margin-left: auto; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .meta-track { background: #fafafa; border: 1px solid var(--line-soft); border-radius: 12px; padding: 16px; }
+  .meta-track h4 { font-size: 13px; font-weight: 600; margin: 0 0 6px; color: var(--media); }
+  .meta-track p { font-size: 12px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+  .meta-track .meta-budget { font-size: 11px; color: var(--ink-4); margin-top: 6px; }
+
+  /* ═══ Monthly Kanban view (Tab 2) ═══ */
+  .toolbar { background: var(--ink); color: white; padding: 12px 18px; border-radius: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: 0 4px 16px rgba(0,0,0,0.12); margin-bottom: 22px; }
+  .toolbar button { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .toolbar button:hover { background: rgba(255,255,255,0.22); }
+  .toolbar button.primary { background: var(--ops); border-color: var(--ops); }
+  .toolbar button.primary:hover { background: #059669; }
+  .toolbar button.danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); }
+  .toolbar .stat-pill { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.4); }
+  .toolbar .last-saved { font-size: 12px; color: #a1a1a6; margin-left: auto; }
+
+  .month-card { background: #fff; border-radius: 18px; border: 1px solid var(--line-soft); margin-bottom: 14px; overflow: hidden; transition: box-shadow 0.15s; }
+  .month-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
+  .month-card-head { display: flex; align-items: center; gap: 18px; padding: 22px 24px; cursor: pointer; user-select: none; transition: background 0.15s; }
+  .month-card-head:hover { background: #fafafa; }
+  .month-num-big { width: 52px; height: 52px; border-radius: 16px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 22px; flex-shrink: 0; }
+  .month-card.is-current .month-num-big { background: var(--ops); box-shadow: 0 4px 12px rgba(16,185,129,0.4); }
+  .month-info { flex: 1; min-width: 0; }
+  .month-info h3 { font-size: 19px; font-weight: 600; margin: 0; }
+  .month-info .sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+  .month-progress-wrap { display: flex; align-items: center; gap: 12px; }
+  .month-progress-text { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 50px; text-align: right; font-variant-numeric: tabular-nums; }
+  .month-progress-bar { width: 110px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .month-progress-fill { height: 100%; background: var(--ops); transition: width 0.3s; }
+  .month-card.open .month-card-head .chev { transform: rotate(90deg); }
+  .month-body { display: none; padding: 0 24px 24px; border-top: 1px solid var(--line-soft); }
+  .month-card.open .month-body { display: block; }
+  .month-body > .desc { margin: 14px 0 4px; color: var(--ink-2); font-size: 14px; }
+  .month-kpi-card { background: var(--ink); color: #fff; padding: 14px 18px; border-radius: 12px; margin-top: 16px; font-size: 13px; }
+  .month-kpi-card .label { font-size: 11px; color: #a1a1a6; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+
+  .kanban-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+  .kanban-col { background: #fafafa; border: 1px solid var(--line-soft); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-height: 100px; }
+  .kanban-col-head { padding: 10px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; justify-content: space-between; }
+  .kanban-col-head .cat-name { display: flex; align-items: center; gap: 6px; }
+  .kanban-col-head .cat-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .kanban-col-head .cnt { font-size: 11px; color: #9ca3af; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kanban-col-body { padding: 8px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .kanban-empty { font-size: 12px; color: #c7c7cc; text-align: center; padding: 14px 8px; }
+  .kanban-col.cat-BD .kanban-col-head { background: var(--bd-bg); color: var(--bd-deep); }
+  .kanban-col.cat-BD .cat-dot { background: var(--bd); }
+  .kanban-col.cat-Media .kanban-col-head { background: var(--media-bg); color: var(--media-deep); }
+  .kanban-col.cat-Media .cat-dot { background: var(--media); }
+  .kanban-col.cat-Content .kanban-col-head { background: var(--content-bg); color: var(--content-deep); }
+  .kanban-col.cat-Content .cat-dot { background: var(--content); }
+  .kanban-col.cat-Ops .kanban-col-head { background: var(--ops-bg); color: var(--ops-deep); }
+  .kanban-col.cat-Ops .cat-dot { background: var(--ops); }
+
+  .task-card { background: #fff; border: 1px solid var(--line-soft); border-radius: 8px; padding: 8px 10px; transition: box-shadow 0.15s, opacity 0.15s; }
+  .task-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .task-card.is-done { opacity: 0.5; background: #fafafa; }
+  .task-card.is-done .task-card-text { text-decoration: line-through; }
+  .task-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .task-card-cb { margin: 0; accent-color: var(--ops); cursor: pointer; flex-shrink: 0; width: 14px; height: 14px; }
+  .wk-tag { background: #f5f5f7; color: var(--ink-3); font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+  .task-card-text { font-size: 12.5px; line-height: 1.5; color: var(--ink); word-break: break-word; }
+
+  /* ═══ KPI Tab ═══ */
+  .kpi-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi-stat-card { background: #fff; border-radius: 16px; border: 1px solid var(--line-soft); padding: 18px 20px; }
+  .kpi-stat-card .lbl { font-size: 11px; color: var(--ink-3); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .kpi-stat-card .val { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi-stat-card .meta { font-size: 12px; color: var(--ink-4); }
+  .kpi-stat-card.green .val { color: var(--ops); }
+  .kpi-stat-card.amber .val { color: #d97706; }
+  .kpi-stat-card.red .val { color: #dc2626; }
+
+  .kpi-table { background: #fff; border-radius: 18px; border: 1px solid var(--line-soft); overflow: hidden; }
+  .kpi-table table { width: 100%; border-collapse: collapse; }
+  .kpi-table th, .kpi-table td { padding: 14px 18px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--line-soft); }
+  .kpi-table th { background: #fafafa; font-weight: 600; color: var(--ink-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .kpi-table tr:last-child td { border-bottom: none; }
+  .kpi-table .kpi-name { font-weight: 600; color: var(--ink); }
+  .kpi-table .kpi-target { color: var(--ink-2); }
+  .kpi-table .kpi-warn { color: #b45309; font-size: 12px; }
+  .kpi-table .kpi-input { width: 100px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; text-align: right; font-family: inherit; font-variant-numeric: tabular-nums; }
+  .kpi-table .kpi-input:focus { outline: none; border-color: var(--ops); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+  .kpi-status { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+  .kpi-status.s-on { background: #ecfdf5; color: #047857; }
+  .kpi-status.s-warn { background: #fef3c7; color: #92400e; }
+  .kpi-status.s-off { background: #fee2e2; color: #b91c1c; }
+  .kpi-status.s-na { background: #f5f5f7; color: var(--ink-4); }
+
+  /* Print + responsive */
+  @media print {
+    .topbar, .toolbar, .dim-detail-close { display: none !important; }
+    .pane { display: block !important; padding: 0; }
+    .dim-card-foot { display: none; }
+  }
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; }
+    .dim-grid { grid-template-columns: 1fr; }
+    .seg-row-head, .seg-row { grid-template-columns: 1fr; }
+    .seg-row-head { display: none; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .kpi-summary { grid-template-columns: repeat(2, 1fr); }
+    .kanban-grid { grid-template-columns: 1fr; }
+    .tl-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ Top bar ═══ -->
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="topbar-brand">
+      <small>Da Fon · Sustainability Marketing</small>
+      <h1>2026 客戶開發行動計畫 · v0508</h1>
+    </div>
+    <nav class="topbar-tabs" id="topbar-tabs">
+      <button data-tab="dim" class="active">面向總覽</button>
+      <button data-tab="month">月度看板</button>
+      <button data-tab="seg">客群分級</button>
+      <button data-tab="kpi">KPI 監控</button>
+    </nav>
+    <div class="topbar-meta">
+      <span class="save-pill" id="save-pill">已儲存</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ TAB 1 · 四大面向總覽 (DEFAULT HOMEPAGE) ═══ -->
+<main id="pane-dim" class="pane active">
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero-wrap">
+      <div class="hero">
+        <div>
+          <p class="eyebrow" style="color:#059669;">2026 H2 · 6 月 → 12 月 · 7 個月衝刺</p>
+          <h2>從一份客製信，<br>到一年 10 家簽約</h2>
+          <p class="lead">把整套客戶開發拆成四個共同推進的面向：<strong>客戶開發</strong>負責找到對的人、<strong>數位行銷</strong>負責把訊號擴散、<strong>內容製作</strong>負責提供說服力、<strong>經營/結案</strong>負責把關係轉成續約。</p>
+        </div>
+        <div class="hero-stat">
+          <div class="lbl">總體進度</div>
+          <div class="pct" id="overall-pct">0%</div>
+          <div class="frac" id="overall-frac">0 / 0 任務完成</div>
+          <div class="week" id="hero-this-week">本週 — </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 個月時間軸 -->
+    <section class="section">
+      <div class="section-head">
+        <h3 class="section-title">7 個月節奏</h3>
+        <span class="section-sub">點擊月份 → 切到月度看板查看全貌</span>
+      </div>
+      <div class="tl"><div class="tl-grid" id="tl-grid"></div></div>
+    </section>
+
+    <!-- 四大面向 cards -->
+    <section class="section">
+      <div class="section-head">
+        <h3 class="section-title">四大面向 · 點卡片展開該面向跨 7 個月任務</h3>
+        <span class="section-sub">同一份計畫，從面向角度看誰要做什麼</span>
+      </div>
+      <div class="owner-legend">
+        <strong>負責人：</strong>
+        <span class="owner-legend-item"><span class="owner-pick owner-A">A</span>第一人</span>
+        <span class="owner-legend-item"><span class="owner-pick owner-B">B</span>第二人</span>
+        <span class="owner-legend-item"><span class="owner-pick owner-C">C</span>第三人 / 設計</span>
+        <span class="owner-legend-item"><span class="owner-pick owner-T">T</span>全員共做</span>
+        <span class="owner-legend-item"><span class="owner-pick owner-empty">?</span>未指派</span>
+        <span style="margin-left:auto; color:#9ca3af;">點圓徽循環切換 ?→A→B→C→T</span>
+      </div>
+      <div class="dim-grid" id="dim-grid"></div>
+      <div id="dim-detail" class="dim-detail"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ═══ TAB 2 · 月度看板 (4-col Kanban per month) ═══ -->
+<main id="pane-month" class="pane">
+  <div class="container">
+
+    <div class="toolbar">
+      <button onclick="exportReport()" class="primary">產出進度報告 (.md)</button>
+      <button onclick="exportData()">備份 JSON</button>
+      <button onclick="importData()">匯入備份</button>
+      <button onclick="window.print()">列印 / PDF</button>
+      <button onclick="resetData()" class="danger">重置全部</button>
+      <input type="file" id="import-file" accept=".json" style="display:none">
+      <span class="stat-pill" id="overall-pill">總進度 0/0</span>
+      <span class="last-saved" id="last-saved">尚未儲存</span>
+    </div>
+
+    <div class="owner-legend">
+      <strong>負責人：</strong>
+      <span class="owner-legend-item"><span class="owner-pick owner-A">A</span>第一人</span>
+      <span class="owner-legend-item"><span class="owner-pick owner-B">B</span>第二人</span>
+      <span class="owner-legend-item"><span class="owner-pick owner-C">C</span>第三人 / 設計</span>
+      <span class="owner-legend-item"><span class="owner-pick owner-T">T</span>全員共做</span>
+      <span class="owner-legend-item"><span class="owner-pick owner-empty">?</span>未指派</span>
+    </div>
+
+    <div id="months-container"></div>
+
+  </div>
+</main>
+
+<!-- ═══ TAB 3 · 客群 × 分級矩陣 ═══ -->
+<main id="pane-seg" class="pane">
+  <div class="container">
+
+    <section class="section" style="margin-top:0;">
+      <div class="seg-intro">
+        <div class="seg-intro-icon">⚠️</div>
+        <div>
+          <h3>分級本身就是進行中的任務</h3>
+          <p>下方矩陣的 9 個格子不是事先分好類，而是 6 月 W1 起持續做的「分級判讀」工作。判讀規則：①想做<strong>閉循環 / 永續行銷</strong>者列為 A 級客製深耕；②大型品牌想對 C 端做循環行銷活動者也是 A；③只想單純採購再生產品者列為 B 或 C。<a href="#" onclick="switchTab('dim'); setTimeout(() => { openDim('BD'); }, 50); return false;" style="color:#92400e; text-decoration:underline;">→ 跳到客戶開發面向看具體分級任務</a></p>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 class="section-title">三大客群 × ABC 漏斗 · 9 格矩陣</h3>
+      </div>
+
+      <div class="seg-row-head">
+        <div></div>
+        <div class="tier-A">A 級｜客製深耕</div>
+        <div class="tier-B">B 級｜半客製 EDM</div>
+        <div class="tier-C">C 級｜儲備靠 Meta 撈</div>
+      </div>
+
+      <div id="seg-matrix"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h3 class="section-title">Meta 廣告雙軌 · 6/1 上線</h3>
+      </div>
+      <div class="meta-card">
+        <div class="meta-card-head">
+          <h3>Lead Ads + Landing Page 對打 CPL</h3>
+          <span class="meta-status">籌備中 · 6 月 W2 完成素材</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-track">
+            <h4>Track 1 · Lead Ads（即時表單）</h4>
+            <p>使用者點廣告直接在 Meta 內填表，不離站。摩擦最低、CPL 最低，但意願較弱。</p>
+            <div class="meta-budget">7/1 上線 · NT$5K 測試 → 勝出組合追加 NT$20K</div>
+          </div>
+          <div class="meta-track">
+            <h4>Track 2 · Landing Page</h4>
+            <p>導流到 df-recycle.com/lp/esg-2026 自製 LP，含案例 PDF 下載 + GA4 + Pixel + Webhook。意願更強、可再行銷。</p>
+            <div class="meta-budget">7/1 上線 · NT$5K 測試 · 對打看哪邊 CPL 低</div>
+          </div>
+        </div>
+        <div style="margin-top:14px; padding:12px 14px; background:#fafafa; border-radius:10px; font-size:12px; color:var(--ink-3);">
+          <strong style="color:var(--ink);">業務分流規則：</strong>留資後 100+ 人 / 永續長 / 總經理 → A 24h 內聯絡；其餘 → 自動寄案例 PDF + B 進 EDM 名單；C 級回到 backlog。
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ═══ TAB 4 · KPI 監控 ═══ -->
+<main id="pane-kpi" class="pane">
+  <div class="container">
+
+    <section class="section" style="margin-top:0;">
+      <div class="section-head">
+        <h3 class="section-title">12 項年度 KPI · 即時自動跟目標 / 警戒值比對</h3>
+        <span class="section-sub">輸入實績後自動判斷狀態</span>
+      </div>
+
+      <div class="kpi-summary" id="kpi-summary"></div>
+
+      <div class="kpi-table">
+        <table>
+          <thead>
+            <tr><th style="width:30%;">指標</th><th>面向</th><th>目標</th><th>警戒</th><th style="text-align:right;">實績</th><th style="width:90px;">狀態</th></tr>
+          </thead>
+          <tbody id="kpi-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+// ============================================
+// MONTHS DATA — single source of truth
+// ============================================
+const CAT_LABELS = { BD: '客戶開發', Media: '數位行銷', Content: '內容製作', Ops: '經營/結案' };
+const CAT_KEYS = ['BD', 'Media', 'Content', 'Ops'];
+const CAT_DESC = {
+  BD: '找到對的人 · 寄客製信 · 訪談 · 提案 · 簽約',
+  Media: 'EDM 寄送 · Meta 廣告雙軌 · LP · CRM 串接',
+  Content: '案例一頁式 · 白皮書 · 聯名提案 · PR 稿 · 視覺設計',
+  Ops: '武器化既有客戶 · 結案交付 · 推薦機制 · 續約 · KPI 結算'
+};
+const CAT_ICONS = { BD: '🎯', Media: '📡', Content: '✍', Ops: '🏁' };
+const OWNER_LEGACY_MAP = { 'Kayla': 'A', 'Wei': 'B', '設計師': 'C', 'TEAM': 'T' };
+
+const monthsData = [
+  {
+    month: 6, theme: '規劃 + 暖身月', subtitle: '前置作業 + A 級核心 第一波暖身寄信',
+    description: '月底前 Top 15 客製信寄出，Meta 廣告素材完成、Landing Page 上線、社創平台送件',
+    kpi: 'A 級核心 50 家確認 · EDM 模板/案例/LP 完成 · 社創送件 · Meta 素材交付 · Top 15 寄信',
+    weeks: [
+      { wk: 1, dateRange: '6/1 – 6/7', goal: 'Top 15 報告書研究週｜找客製信切角', todos: [
+        { text: '檢視 A 級核心 50 家清單，確認名單無需調整', owner: 'A', cat: 'BD' },
+        { text: '檢視 Top 15 第一波（金色標示），如有特殊考量可調整順序', owner: 'A', cat: 'BD' },
+        { text: '下載 Top 15 各家最新永續報告書（公開資訊觀測站）', owner: 'B', cat: 'BD' },
+        { text: 'Top 1–8：找報告書中循環/回收/廢棄物缺口段落', owner: 'A', cat: 'BD' },
+        { text: 'Top 9–15：找報告書中循環/回收/廢棄物缺口段落', owner: 'B', cat: 'BD' },
+        { text: '為每家整理 1 段「報告書缺口痛點」做為客製信開頭素材', owner: 'T', cat: 'BD' },
+        { text: '建立客戶分級判讀 SOP：A=想做閉循環/循環行銷；B=只買再生產品；C=只能等廣告撈', owner: 'A', cat: 'BD' }
+      ]},
+      { wk: 2, dateRange: '6/8 – 6/14', goal: '素材製作週｜EDM 模板 + 案例 + Meta brief', todos: [
+        { text: '撰寫公版 EDM 文案（300 字 + 1 CTA）', owner: 'A', cat: 'Media' },
+        { text: '撰寫 3 套產業 EDM 模板：製造 / 零售 / 科技', owner: 'A', cat: 'Media' },
+        { text: '彙整 THERMOS / 爭鮮 / 網銀案例數據 → 3 份一頁式案例 PDF', owner: 'B', cat: 'Content' },
+        { text: '盤點客戶可公開揭露範圍（THERMOS 公開、其他匿名）', owner: 'B', cat: 'Ops' },
+        { text: '提交 EDM 視覺設計 brief 給設計師', owner: 'B', cat: 'Media' },
+        { text: '提交 Meta 4 卡 Stories 輪播 brief + 3 版 Hook A/B', owner: 'A', cat: 'Media' },
+        { text: '撰寫 Lead Ads 即時表單腳本（公司規模 / 職稱 / 聯絡）', owner: 'A', cat: 'Media' }
+      ]},
+      { wk: 3, dateRange: '6/15 – 6/21', goal: '工具上線週｜EDM + CRM + LP + Top 15 客製信草稿', todos: [
+        { text: '註冊 EDM 平台（MailerLite/Brevo）並匯入名單分標籤', owner: 'A', cat: 'Media' },
+        { text: '設定 CRM 管線（Notion 或 HubSpot Free）', owner: 'A', cat: 'Ops' },
+        { text: 'Meta Lead Ads 即時表單後台建立 + 自動發送案例 PDF', owner: 'B', cat: 'Media' },
+        { text: 'Lead Ads 留資串接 Google Sheets / Notion CRM', owner: 'B', cat: 'Media' },
+        { text: 'Claude Code 製作 Landing Page（df-recycle.com/lp/esg-2026）', owner: 'B', cat: 'Media' },
+        { text: 'LP 加入表單 + GA4 + Meta Pixel + Webhook', owner: 'B', cat: 'Media' },
+        { text: '撰寫 Top 15 客製信主旨（每家不同，提及缺口）', owner: 'A', cat: 'BD' },
+        { text: '撰寫 Top 15 客製信內容初稿', owner: 'A', cat: 'BD' }
+      ]},
+      { wk: 4, dateRange: '6/22 – 6/30', goal: '暖身寄信週｜Top 15 寄出 + 社創送件', todos: [
+        { text: '完成 15 封信件最後校對', owner: 'A', cat: 'BD' },
+        { text: '分批寄出 Top 15（每天 5 家）', owner: 'T', cat: 'BD' },
+        { text: '寄出後 3 天電話 / LinkedIn 追蹤', owner: 'B', cat: 'BD' },
+        { text: '社創平台 si.taiwan.gov.tw 完成自我揭露 5 面向送件', owner: 'B', cat: 'Ops' },
+        { text: '設計師交付：EDM 視覺 + Meta 4 卡 Stories 模板', owner: 'C', cat: 'Content' },
+        { text: '設計師另出 Lead Ads 表單封面圖（與輪播第 1 卡同風格）', owner: 'C', cat: 'Content' },
+        { text: '案例一頁式 PDF 完成 + 上架官網', owner: 'A', cat: 'Content' }
+      ]}
+    ]
+  },
+  {
+    month: 7, theme: '啟動 + 武器化月', subtitle: '行動正式開始 + 既有客戶武器化啟動',
+    description: 'Meta 廣告開跑、A 級核心 第二波寄信、B 級模板 EDM、THERMOS 武器化',
+    kpi: 'A 級核心 完成 50 家寄信 · B 級模板 50 家 EDM · Meta 留資 30+ · THERMOS 轉介 2 家',
+    weeks: [
+      { wk: 1, dateRange: '7/1 – 7/5', goal: 'Meta 雙軌投放開跑 + A 級核心 第二波啟動', todos: [
+        { text: 'Meta 雙軌測試上線：Lead Ads + LP 各 NT$5K 對打 CPL', owner: 'B', cat: 'Media' },
+        { text: '受眾分層：L1 興趣（永續/CSR/HR/ESG）+ L2 職位（永續長/總經理）', owner: 'B', cat: 'Media' },
+        { text: '每日 5 分鐘監控 CPM / CTR / CPL（雙軌分開看）', owner: 'B', cat: 'Media' },
+        { text: 'A 級核心 第二波 8 家寄出客製信', owner: 'A', cat: 'BD' },
+        { text: '跟進 6 月暖身 15 家做第二次接觸', owner: 'A', cat: 'BD' },
+        { text: 'B 級模板 50 家 EDM 啟動寄送（每日 25 封）', owner: 'B', cat: 'Media' },
+        { text: 'LP 上線並接受第一批表單填寫', owner: 'T', cat: 'Media' },
+        { text: '業務分流規則：100+ 人/永續長/總經理 → A 24h 內聯絡', owner: 'T', cat: 'Ops' }
+      ]},
+      { wk: 2, dateRange: '7/6 – 7/12', goal: '既有客戶武器化 #1 THERMOS + Meta 放量', todos: [
+        { text: '安排 THERMOS 30 分鐘訪談取 Testimonial', owner: 'A', cat: 'Ops' },
+        { text: '訪談後產出書面證言 + 30 秒影片', owner: 'A', cat: 'Content' },
+        { text: '設計師：THERMOS Testimonial 套進輪播第 5 卡', owner: 'C', cat: 'Content' },
+        { text: '請 THERMOS 介紹 2 家同業（具體名字 + 引介信）', owner: 'A', cat: 'Ops' },
+        { text: 'Meta 勝出組合追加預算到 NT$20K（升級 5 卡輪播）', owner: 'B', cat: 'Media' },
+        { text: 'A 級核心 第二波 8 家寄出', owner: 'A', cat: 'BD' },
+        { text: 'B 級模板 EDM 持續寄送', owner: 'B', cat: 'Media' }
+      ]},
+      { wk: 3, dateRange: '7/13 – 7/19', goal: '中部紙本拜訪 + 持續開發', todos: [
+        { text: '從 A 級核心 Top 15 篩出中部 5 家', owner: 'A', cat: 'BD' },
+        { text: '寄出 5 份紙本包裹（型錄 + 手寫卡 + 樣品）', owner: 'A', cat: 'BD' },
+        { text: '寄出前 1 天 Email 預告', owner: 'A', cat: 'BD' },
+        { text: 'A 級核心 第二波 10 家寄出', owner: 'A', cat: 'BD' },
+        { text: '國際品牌 LinkedIn 觸達 5 人', owner: 'B', cat: 'BD' },
+        { text: 'Meta 廣告中期復盤', owner: 'B', cat: 'Media' }
+      ]},
+      { wk: 4, dateRange: '7/20 – 7/31', goal: '紙本回收 + 月底總結', todos: [
+        { text: '紙本寄出後 3 天電話追蹤', owner: 'A', cat: 'BD' },
+        { text: '約定中部拜訪 2-3 場（8 月初執行）', owner: 'A', cat: 'BD' },
+        { text: 'A 級核心 第二波 9 家寄出（剩餘）', owner: 'A', cat: 'BD' },
+        { text: 'LinkedIn 觸達 10 人', owner: 'B', cat: 'BD' },
+        { text: '月底 Meta 廣告完整復盤報告', owner: 'B', cat: 'Media' },
+        { text: '月度業績檢討會（檢視 KPI 達成）', owner: 'T', cat: 'Ops' }
+      ]}
+    ]
+  },
+  {
+    month: 8, theme: '深耕月', subtitle: 'A 級核心 全面進入提案 · 永續報告書黃金窗口',
+    description: 'A 級核心 10 家客製提案 + 國際品牌聯名提案 + 武器化 #2 爭鮮 + Meta 第二輪',
+    kpi: 'A 層提案 10 場 · 聯名提案 3 份 · 月度簽約 1–2 家',
+    weeks: [
+      { wk: 1, dateRange: '8/3 – 8/9', goal: '中部拜訪 + A 級核心 狀態盤點', todos: [
+        { text: '中部拜訪 2-3 場 A 級核心 客戶（帶 Demo Kit + 三模組方案）', owner: 'A', cat: 'BD' },
+        { text: '每場拜訪後 24 小時內整理會議紀要', owner: 'A', cat: 'BD' },
+        { text: 'LinkedIn 觸達國際品牌 5 人', owner: 'B', cat: 'BD' },
+        { text: '整理 A 級核心 50 家狀態：有回應 / 需追蹤 / 沉默', owner: 'T', cat: 'BD' }
+      ]},
+      { wk: 2, dateRange: '8/10 – 8/16', goal: 'A 級核心 提案準備週', todos: [
+        { text: '從有回應的 A 級核心 中選定 10 家做客製提案', owner: 'A', cat: 'BD' },
+        { text: '逐家整理：報告書缺口 + 同業案例 + 三模組組合', owner: 'A', cat: 'BD' },
+        { text: '撰寫 1,000 / 10,000 階梯報價', owner: 'A', cat: 'BD' },
+        { text: '安排 10 場 30 分鐘提案會議', owner: 'B', cat: 'BD' },
+        { text: 'Meta 廣告第二輪上線（NT$25K）', owner: 'B', cat: 'Media' }
+      ]},
+      { wk: 3, dateRange: '8/17 – 8/23', goal: 'A 級核心 提案執行 #1 + 聯名準備', todos: [
+        { text: 'A 級核心 客製提案會議 5 場（前半）', owner: 'A', cat: 'BD' },
+        { text: '每場會後 48 小時內寄追蹤信 + 紀要', owner: 'A', cat: 'BD' },
+        { text: '撰寫 LUSH / MUJI / Starbucks 客製聯名提案', owner: 'B', cat: 'Content' },
+        { text: '研究 3 品牌 CSR 報告找對齊點', owner: 'B', cat: 'Content' },
+        { text: '安排與爭鮮訪談（武器化 #2）', owner: 'A', cat: 'Ops' }
+      ]},
+      { wk: 4, dateRange: '8/24 – 8/31', goal: 'A 級核心 提案執行 #2 + 聯名送出', todos: [
+        { text: 'A 級核心 客製提案會議 5 場（後半）', owner: 'A', cat: 'BD' },
+        { text: '與爭鮮 30 分鐘訪談取 Testimonial + 請推 2 家同業', owner: 'A', cat: 'Ops' },
+        { text: '3 份聯名提案 LinkedIn + 官網表單 + 紙本三路送達', owner: 'B', cat: 'Content' },
+        { text: '輪播升級為 6 卡：原 4 卡 + THERMOS（卡5）+ 爭鮮（卡6）', owner: 'B', cat: 'Media' },
+        { text: 'Retargeting 啟動：留資未提案者推「成功案例 PDF」', owner: 'B', cat: 'Media' },
+        { text: '月底盤點：哪些 A 級核心 進入 9 月成交評估', owner: 'T', cat: 'Ops' }
+      ]}
+    ]
+  },
+  {
+    month: 9, theme: '擴散月', subtitle: '內容放大 · H1 成果白皮書 + PR',
+    description: 'H1 白皮書 + PR + A 級核心 簽約推進 + B 級模板 第二輪',
+    kpi: '白皮書下載 ≥ 200 · PR 1–2 篇 · A 級核心 簽約 2 家 · B 級模板 提案 5 場',
+    weeks: [
+      { wk: 1, dateRange: '9/1 – 9/6', goal: '白皮書製作週', todos: [
+        { text: '彙整 H1 數據：回收量、減碳量、合作品牌數', owner: 'A', cat: 'Content' },
+        { text: '撰寫白皮書內文（含 THERMOS / 爭鮮 / 網銀 Testimonial）', owner: 'A', cat: 'Content' },
+        { text: '提交 12-15 頁 PDF 設計 brief 給設計師', owner: 'B', cat: 'Content' },
+        { text: 'B 級模板 第二波 EDM 換主旨重寄', owner: 'B', cat: 'Media' }
+      ]},
+      { wk: 2, dateRange: '9/7 – 9/13', goal: '白皮書收尾 + PR 啟動', todos: [
+        { text: '設計師交付白皮書設計', owner: 'C', cat: 'Content' },
+        { text: '官網 Gated Download 設定（填表才能下載）', owner: 'A', cat: 'Media' },
+        { text: '撰寫 PR 主稿（產業趨勢 + 大豐角色）', owner: 'A', cat: 'Content' },
+        { text: '聯繫媒體編輯：天下永續 / CSRone', owner: 'B', cat: 'Content' }
+      ]},
+      { wk: 3, dateRange: '9/14 – 9/20', goal: '白皮書曝光週', todos: [
+        { text: '白皮書社群 + LinkedIn + EDM 三路發布', owner: 'T', cat: 'Content' },
+        { text: 'PR 投稿 1-2 篇', owner: 'B', cat: 'Content' },
+        { text: 'A 級核心 簽約推進（8 月提案的最後追蹤）', owner: 'A', cat: 'BD' },
+        { text: 'B 級模板 提案會議 2-3 場', owner: 'B', cat: 'BD' }
+      ]},
+      { wk: 4, dateRange: '9/21 – 9/30', goal: '月底收割週', todos: [
+        { text: 'A 級核心 簽約 2 家目標達成', owner: 'A', cat: 'BD' },
+        { text: 'B 級模板 提案會議 2-3 場（剩餘）', owner: 'B', cat: 'BD' },
+        { text: '廣告第三輪：白皮書當 Lead Magnet', owner: 'B', cat: 'Media' },
+        { text: '月度檢討會 + 10 月準備', owner: 'T', cat: 'Ops' }
+      ]}
+    ]
+  },
+  {
+    month: 10, theme: '聯名 + 二次轉介月', subtitle: 'Q4 聯名定案 · 既有客戶第二輪轉介',
+    description: '聯名提案第二波 + 武器化 #3 網銀 + 6 家轉介收割',
+    kpi: '聯名試點 1 家簽約 · 禮贈品提案 10 份 · 既有客戶轉介 5 家 · Q4 收單 3 家',
+    weeks: [
+      { wk: 1, dateRange: '10/1 – 10/4', goal: '聯名提案第二波啟動', todos: [
+        { text: '撰寫聯名策展提案：新光三越 / 誠品 / 全家 / 無印良品', owner: 'A', cat: 'Content' },
+        { text: '結合 Q4 檔期：週年慶、聖誕、跨年', owner: 'A', cat: 'Content' },
+        { text: '跟進 8 月國際品牌試點協商', owner: 'B', cat: 'Content' },
+        { text: '與網銀國際安排訪談（武器化 #3）', owner: 'A', cat: 'Ops' }
+      ]},
+      { wk: 2, dateRange: '10/5 – 10/11', goal: '聯名第二波送達 + 網銀訪談', todos: [
+        { text: '4 份聯名提案送達（LinkedIn + 紙本 + 官網表單）', owner: 'A', cat: 'Content' },
+        { text: '與網銀 30 分鐘訪談取 Testimonial', owner: 'A', cat: 'Ops' },
+        { text: '國際品牌試點：確認期間 / 門市 / KPI / 費用', owner: 'B', cat: 'Content' },
+        { text: '上市櫃年末禮贈品提案啟動（10 家）', owner: 'B', cat: 'BD' }
+      ]},
+      { wk: 3, dateRange: '10/12 – 10/18', goal: '試點 MOU + 年末禮贈', todos: [
+        { text: '國際品牌簽 MOU（11 月執行）', owner: 'A', cat: 'Content' },
+        { text: '年末禮贈品 5 份提案送達', owner: 'B', cat: 'BD' },
+        { text: '請 THERMOS / 爭鮮 / 網銀各推 2 家同業（共 6 家）', owner: 'T', cat: 'Ops' },
+        { text: '客製 LOGO 雕刻樣品準備', owner: 'A', cat: 'Content' }
+      ]},
+      { wk: 4, dateRange: '10/19 – 10/31', goal: '二次轉介收割週', todos: [
+        { text: '6 家轉介名單評估與分類', owner: 'A', cat: 'Ops' },
+        { text: '升級至 A 級核心 者啟動客製提案', owner: 'A', cat: 'BD' },
+        { text: '年末禮贈品剩餘 5 份提案送達', owner: 'B', cat: 'BD' },
+        { text: '給轉介方第二次回饋（年度合約價值認可）', owner: 'B', cat: 'Ops' }
+      ]}
+    ]
+  },
+  {
+    month: 11, theme: '落地月', subtitle: '聯名活動上線 · 2027 客戶鎖定',
+    description: '聯名活動上線 + 2027 框架提案 + 永續獎項',
+    kpi: '聯名活動曝光 5 則 · 2027 框架提案 8 份 · 新簽約 2 家',
+    weeks: [
+      { wk: 1, dateRange: '11/2 – 11/8', goal: '聯名活動上線', todos: [
+        { text: '國際品牌聯名回收箱啟動上線', owner: 'A', cat: 'Content' },
+        { text: '媒體邀請現場採訪', owner: 'B', cat: 'Content' },
+        { text: '蒐集第一週消費者參與數據', owner: 'T', cat: 'Content' },
+        { text: '撰寫 IG Reels + LinkedIn 內容', owner: 'A', cat: 'Content' }
+      ]},
+      { wk: 2, dateRange: '11/9 – 11/15', goal: '內容擴散 + 2027 框架啟動', todos: [
+        { text: '每週實況內容產出（IG / LinkedIn）', owner: 'B', cat: 'Content' },
+        { text: '鎖定有合作基礎客戶 → 提 2027 框架', owner: 'A', cat: 'BD' },
+        { text: '撰寫 2027 年度框架提案 5 份', owner: 'A', cat: 'BD' },
+        { text: 'Q4 預算編列期主動接觸客戶', owner: 'T', cat: 'BD' }
+      ]},
+      { wk: 3, dateRange: '11/16 – 11/22', goal: '2027 提案送出', todos: [
+        { text: '2027 框架提案送達 5 家', owner: 'A', cat: 'BD' },
+        { text: '協助客戶走採購簽核', owner: 'B', cat: 'BD' },
+        { text: '聯名活動第二週數據復盤', owner: 'B', cat: 'Content' },
+        { text: '評估 H1+Q3 成果是否報名 TCSA', owner: 'A', cat: 'Ops' }
+      ]},
+      { wk: 4, dateRange: '11/23 – 11/30', goal: '收尾 + 獎項', todos: [
+        { text: '2027 提案剩餘 3 份送達', owner: 'A', cat: 'BD' },
+        { text: 'TCSA 報名（若達標）', owner: 'A', cat: 'Ops' },
+        { text: '聯名活動結案報告（成果 + 媒體 + 數據）', owner: 'B', cat: 'Content' },
+        { text: '月度檢討會', owner: 'T', cat: 'Ops' }
+      ]}
+    ]
+  },
+  {
+    month: 12, theme: '收單 + 結案月', subtitle: '北上密集拜訪 + 結案 + 推薦機制 + 2027 規劃',
+    description: '北上拜訪 + 成果交付 + 推薦機制定型 + 第三輪轉介 + 2027 計畫',
+    kpi: '北上簽約 4 家 · 成果交付率 100% · 轉介機制上線 · 2027 H1 管線 5+ 家 · 媒體 1-2 篇',
+    weeks: [
+      { wk: 1, dateRange: '12/1 – 12/7', goal: '北上拜訪 + 成果報告啟動', todos: [
+        { text: '北上拜訪 8-10 家 A 級核心 決策層', owner: 'A', cat: 'BD' },
+        { text: '提 2027 預算定案版提案', owner: 'A', cat: 'BD' },
+        { text: '中大型未上市續約確認信', owner: 'B', cat: 'Ops' },
+        { text: '對未簽者最後提案', owner: 'B', cat: 'BD' },
+        { text: '年度成果報告數據彙整啟動', owner: 'B', cat: 'Ops' }
+      ]},
+      { wk: 2, dateRange: '12/8 – 12/14', goal: '簽約衝刺 + 成果報告產出', todos: [
+        { text: '衝刺 Q1/2027 簽約 4 家', owner: 'T', cat: 'BD' },
+        { text: '已簽約者：合約細節敲定', owner: 'A', cat: 'Ops' },
+        { text: '簽 LOI 鎖定母親節 / 地球日 / 畢業季', owner: 'B', cat: 'Ops' },
+        { text: '各客戶年度成果報告 PDF 客製產出', owner: 'A', cat: 'Content' },
+        { text: '1 張可轉發 infographic 製作', owner: 'C', cat: 'Content' },
+        { text: '蒐集全年滿意客戶名單', owner: 'T', cat: 'Ops' }
+      ]},
+      { wk: 3, dateRange: '12/15 – 12/21', goal: '客戶交付 + 推薦機制 + 第三輪轉介', todos: [
+        { text: '親送或線上簡報重點客戶', owner: 'A', cat: 'Ops' },
+        { text: '推薦獎金機制定稿（介紹 1 家成交 = X% 回饋）', owner: 'A', cat: 'Ops' },
+        { text: '滿意客戶訪談取 Testimonial（全年合作）', owner: 'B', cat: 'Content' },
+        { text: '請所有滿意客戶第三輪推薦同業（目標 5 家）', owner: 'A', cat: 'Ops' },
+        { text: '寄送感謝卡 + 年度禮', owner: 'B', cat: 'Ops' }
+      ]},
+      { wk: 4, dateRange: '12/22 – 12/31', goal: '媒體合輯 + 年度結案 + 2027 規劃', todos: [
+        { text: '媒體年度案例合輯撰寫（10 大案例）', owner: 'B', cat: 'Content' },
+        { text: '投稿商周 / 天下 / 遠見年度永續特輯', owner: 'B', cat: 'Content' },
+        { text: '推薦機制公告（官網 / EDM 通知）', owner: 'T', cat: 'Ops' },
+        { text: '全年 KPI 達成率報告', owner: 'A', cat: 'Ops' },
+        { text: '撰寫 2027 行動計畫提案', owner: 'A', cat: 'Ops' },
+        { text: '年度數據儀表板更新', owner: 'B', cat: 'Ops' },
+        { text: '內部年度戰報會議', owner: 'T', cat: 'Ops' }
+      ]}
+    ]
+  }
+];
+
+// ============================================
+// Segment × Tier matrix data
+// ============================================
+const segments = [
+  {
+    num: '①', name: '上市櫃公司', driver: '永續報告書驅動',
+    desc: '需出永續報告書、要量化數據、要寫範疇三的公司',
+    tiers: {
+      A: { title: '客製深耕（想做閉循環）', desc: '已主動研究循環行銷的永續部門，要的是體系設計與報告書素材', stat: '目標 50 家 · Top 15 第一波寄信' },
+      B: { title: '半客製 EDM（採購再生品）', desc: '只想用再生產品做員工年禮 / 包材，無循環行銷意願', stat: '目標 250 家 · 3 套產業模板' },
+      C: { title: '儲備靠 Meta 撈', desc: '無互動、無回應，等 Meta 廣告或轉介撈出來的 backlog', stat: '~1,200 家 · 不主動' }
+    }
+  },
+  {
+    num: '②', name: '中大型未上市', driver: '利害關係人驅動',
+    desc: '如網銀國際 · 集團大但未上市，有利害關係人壓力',
+    tiers: {
+      A: { title: '客製深耕（教育 + 禮贈一條龍）', desc: '想透過循環議題對員工做企業教育並產出曝光素材', stat: '目標 20 家 · 網銀已是案例' },
+      B: { title: '半客製（年節禮贈）', desc: '只買再生年禮 / 員工旅遊紀念品，無曝光需求', stat: '目標 30–50 家' },
+      C: { title: '儲備池', desc: '透過廣告 / 轉介接觸到再評估升級', stat: '~150 家' }
+    }
+  },
+  {
+    num: '③', name: '知名連鎖 / 國際品牌', driver: '品牌聯名驅動',
+    desc: '如 LUSH、MUJI、星巴克 · 想對 C 端做永續品牌行銷',
+    tiers: {
+      A: { title: '客製深耕（聯名 + 共創）', desc: '對 C 端做循環回收行銷活動 → 即使是消費品牌也歸 A 級', stat: '目標 10 家 · LUSH/MUJI/星巴克' },
+      B: { title: '半客製（試點門市）', desc: '只做幾家旗艦店試點，無年度 framework', stat: '目標 10–20 家' },
+      C: { title: '儲備池', desc: '官網表單 / Meta 留資進來再評估', stat: '~50 家' }
+    }
+  }
+];
+
+// ============================================
+// KPI definitions (12 metrics)
+// ============================================
+const kpis = [
+  { key: 'edm_sent', name: 'EDM 寄送量', cat: 'Media', target: 1200, warn: 800, unit: '封', kind: 'gte' },
+  { key: 'edm_open', name: 'EDM 開信率', cat: 'Media', target: 30, warn: 20, unit: '%', kind: 'gte' },
+  { key: 'form_conv', name: '官網表單轉換', cat: 'Media', target: 80, warn: 40, unit: '份', kind: 'gte' },
+  { key: 'meta_leads', name: 'Meta 廣告留資', cat: 'Media', target: 80, warn: 40, unit: '筆', kind: 'gte' },
+  { key: 'meta_reach', name: 'Meta 廣告觸及', cat: 'Media', target: 80000, warn: 40000, unit: '人', kind: 'gte' },
+  { key: 'linkedin', name: 'LinkedIn 觸達 / 聯繫', cat: 'BD', target: 60, warn: 30, unit: '人', kind: 'gte' },
+  { key: 'meetings', name: '提案會議', cat: 'BD', target: 40, warn: 25, unit: '場', kind: 'gte' },
+  { key: 'referrals', name: '既有客戶轉介名單', cat: 'Ops', target: 15, warn: 8, unit: '家', kind: 'gte' },
+  { key: 'new_clients', name: '新簽約客戶', cat: 'BD', target: 10, warn: 6, unit: '家', kind: 'gte' },
+  { key: 'renewal', name: '續約率', cat: 'Ops', target: 80, warn: 60, unit: '%', kind: 'gte' },
+  { key: 'cobrand', name: '聯名活動上線', cat: 'Content', target: 2, warn: 1, unit: '場', kind: 'gte' },
+  { key: 'pr', name: '媒體 / PR 曝光', cat: 'Content', target: 6, warn: 3, unit: '則', kind: 'gte' }
+];
+
+// ============================================
+// STATE — separate storage key from old version
+// ============================================
+const STORAGE_KEY = 'dafon_dashboard_2026h2_v0508';
+let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { return {}; } })();
+
+// One-time migration: if new key empty but old key exists, copy over
+(function migrateFromOld() {
+  if (Object.keys(state).length > 0) return;
+  try {
+    const old = JSON.parse(localStorage.getItem('dafon_dashboard_2026h2'));
+    if (old && typeof old === 'object') { state = old; save(false); }
+  } catch(e) {}
+})();
+
+function save(updatePill = true) {
+  state.meta = state.meta || {};
+  state.meta.lastSaved = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (updatePill) renderLastSaved();
+}
+
+function renderLastSaved() {
+  const el = document.getElementById('last-saved');
+  const pill = document.getElementById('save-pill');
+  if (state.meta?.lastSaved) {
+    const t = new Date(state.meta.lastSaved).toLocaleString('zh-TW', { hour12: false });
+    if (el) el.textContent = `最後儲存：${t}`;
+    if (pill) pill.textContent = '已儲存 ' + t.slice(11, 16);
+  }
+}
+
+// ============================================
+// TAB SWITCHING
+// ============================================
+function switchTab(name) {
+  document.querySelectorAll('#topbar-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === `pane-${name}`));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+document.querySelectorAll('#topbar-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// ============================================
+// OWNER cycle (?→A→B→C→T→?)
+// ============================================
+const OWNER_CYCLE = ['empty', 'A', 'B', 'C', 'T'];
+function migrateOwners() {
+  if (!state.ownerOverrides) return;
+  let changed = false;
+  Object.keys(state.ownerOverrides).forEach(k => {
+    const v = state.ownerOverrides[k];
+    if (OWNER_LEGACY_MAP[v]) { state.ownerOverrides[k] = OWNER_LEGACY_MAP[v]; changed = true; }
+  });
+  if (changed) save(false);
+}
+function getOwner(stepId, defaultOwner) {
+  const raw = state.ownerOverrides?.[stepId] ?? defaultOwner ?? 'empty';
+  return ['A','B','C','T','empty'].includes(raw) ? raw : 'empty';
+}
+function cycleOwner(stepId, btn) {
+  const cur = state.ownerOverrides?.[stepId] || 'empty';
+  const idx = OWNER_CYCLE.indexOf(cur);
+  const next = OWNER_CYCLE[(idx + 1) % OWNER_CYCLE.length];
+  state.ownerOverrides = state.ownerOverrides || {};
+  state.ownerOverrides[stepId] = next;
+  // Update all instances of this owner-pick (could appear in both views)
+  document.querySelectorAll(`.owner-pick[data-step-id="${stepId}"]`).forEach(b => {
+    b.className = `owner-pick owner-${next}`;
+    b.textContent = next === 'empty' ? '?' : next;
+  });
+  save();
+}
+
+// ============================================
+// PROGRESS HELPERS
+// ============================================
+function getStepId(m, w, i) { return `m${m}-w${w}-${i+1}`; }
+function isDone(stepId) { return !!state.steps?.[stepId]?.done; }
+
+function progressForCat(cat) {
+  let total = 0, done = 0;
+  monthsData.forEach(m => m.weeks.forEach(w => w.todos.forEach((t, i) => {
+    if ((t.cat || 'BD') === cat) { total++; if (isDone(getStepId(m.month, w.wk, i))) done++; }
+  })));
+  return { total, done, pct: total ? Math.round(done * 100 / total) : 0 };
+}
+function progressForMonth(month) {
+  let total = 0, done = 0;
+  const m = monthsData.find(x => x.month === month); if (!m) return { total, done, pct: 0 };
+  m.weeks.forEach(w => w.todos.forEach((_, i) => { total++; if (isDone(getStepId(month, w.wk, i))) done++; }));
+  return { total, done, pct: total ? Math.round(done * 100 / total) : 0 };
+}
+function progressForCatMonth(cat, month) {
+  const m = monthsData.find(x => x.month === month); if (!m) return { total: 0, done: 0, pct: 0 };
+  let total = 0, done = 0;
+  m.weeks.forEach(w => w.todos.forEach((t, i) => {
+    if ((t.cat || 'BD') === cat) { total++; if (isDone(getStepId(month, w.wk, i))) done++; }
+  }));
+  return { total, done, pct: total ? Math.round(done * 100 / total) : 0 };
+}
+function progressOverall() {
+  let total = 0, done = 0;
+  monthsData.forEach(m => m.weeks.forEach(w => w.todos.forEach((_, i) => {
+    total++; if (isDone(getStepId(m.month, w.wk, i))) done++;
+  })));
+  return { total, done, pct: total ? Math.round(done * 100 / total) : 0 };
+}
+
+// ============================================
+// CURRENT MONTH / WEEK pointer
+// ============================================
+function currentMonthNum() {
+  const today = new Date();
+  if (today.getFullYear() !== 2026) return 6;
+  const m = today.getMonth() + 1;
+  if (m < 6) return 6;
+  if (m > 12) return 12;
+  return m;
+}
+function currentWeekObj(monthData) {
+  const today = new Date();
+  const cm = currentMonthNum();
+  if (monthData.month !== cm) return monthData.weeks[0];
+  const day = today.getDate();
+  if (day >= 25) return monthData.weeks[3] || monthData.weeks[monthData.weeks.length - 1];
+  if (day >= 18) return monthData.weeks[2] || monthData.weeks[monthData.weeks.length - 1];
+  if (day >= 11) return monthData.weeks[1] || monthData.weeks[0];
+  return monthData.weeks[0];
+}
+
+// ============================================
+// RENDER · TIMELINE STRIP (Tab 1 top)
+// ============================================
+function renderTimeline() {
+  const grid = document.getElementById('tl-grid'); if (!grid) return;
+  const cm = currentMonthNum();
+  grid.innerHTML = monthsData.map(m => {
+    const p = progressForMonth(m.month);
+    return `<div class="tl-cell ${m.month === cm ? 'is-current' : ''}" onclick="switchTab('month'); setTimeout(() => { document.querySelector('.month-card[data-month=\\'${m.month}\\']')?.scrollIntoView({behavior:'smooth', block:'start'}); }, 80)">
+      <div class="tl-num">${m.month}</div>
+      <div class="tl-theme">${m.theme}</div>
+      <div class="tl-bar"><div class="tl-fill" style="width:${p.pct}%"></div></div>
+      <div class="tl-frac">${p.done}/${p.total}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================
+// RENDER · 4-DIMENSION CARDS (Tab 1 main)
+// ============================================
+let openedDim = null;
+
+function renderDimGrid() {
+  const grid = document.getElementById('dim-grid'); if (!grid) return;
+  const cm = currentMonthNum();
+  grid.innerHTML = CAT_KEYS.map(cat => {
+    const all = progressForCat(cat);
+    const thisMonth = progressForCatMonth(cat, cm);
+    return `
+      <div class="dim-card dim-${cat}" data-cat="${cat}" onclick="openDim('${cat}')">
+        <div class="dim-card-head">
+          <div class="dim-icon">${CAT_ICONS[cat]}</div>
+          <div class="dim-info">
+            <div class="dim-eng">${cat}</div>
+            <h3>${CAT_LABELS[cat]}</h3>
+            <div class="dim-desc">${CAT_DESC[cat]}</div>
+          </div>
+          <div class="dim-pct-wrap">
+            <div class="dim-pct-num">${all.pct}<span style="font-size:18px;">%</span></div>
+            <div class="dim-pct-frac">${all.done} / ${all.total}</div>
+          </div>
+        </div>
+        <div class="dim-card-foot">
+          <div class="dim-bar"><div style="width:${all.pct}%"></div></div>
+          <div class="dim-meta">
+            <span class="dim-chip ${thisMonth.total > 0 ? 'hot' : ''}">本月 (${cm} 月) ${thisMonth.done}/${thisMonth.total}</span>
+            <span class="dim-chip">7 個月共 ${all.total} 任務</span>
+          </div>
+          <div class="dim-expand-hint"><span class="chev">›</span> 點擊展開該面向跨 7 個月任務</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openDim(cat) {
+  // Close if same dim is already open
+  if (openedDim === cat) {
+    document.getElementById('dim-detail').classList.remove('is-open');
+    document.querySelectorAll('.dim-card').forEach(c => c.classList.remove('open'));
+    openedDim = null;
+    return;
+  }
+  openedDim = cat;
+  document.querySelectorAll('.dim-card').forEach(c => c.classList.toggle('open', c.dataset.cat === cat));
+  renderDimDetail(cat);
+  const detail = document.getElementById('dim-detail');
+  detail.classList.add('is-open');
+  setTimeout(() => detail.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+}
+
+function renderDimDetail(cat) {
+  const detail = document.getElementById('dim-detail');
+  const cm = currentMonthNum();
+  detail.innerHTML = `
+    <div class="dim-detail-head">
+      <div class="dim-icon dim-icon-${cat}" style="width:42px; height:42px; border-radius:12px; background:var(--${cat === 'BD' ? 'bd' : cat === 'Media' ? 'media' : cat === 'Content' ? 'content' : 'ops'}); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px;">${CAT_ICONS[cat]}</div>
+      <h3>${CAT_LABELS[cat]} · 7 個月任務全貌</h3>
+      <button class="dim-detail-close" onclick="closeDim()">收合 ✕</button>
+    </div>
+    ${monthsData.map(m => {
+      const p = progressForCatMonth(cat, m.month);
+      const isCur = m.month === cm;
+      const isOpen = isCur ? 'open' : '';
+      return `
+        <div class="dim-month ${isCur ? 'is-current' : ''} ${isOpen}" data-month="${m.month}">
+          <div class="dim-month-head" onclick="toggleDimMonth(${m.month})">
+            <div class="dim-month-num">${m.month}</div>
+            <div class="dim-month-info">
+              <h4>${m.month} 月 · ${m.theme}${p.total === 0 ? ' <span style="font-size:11px; color:var(--ink-4); font-weight:400;">· 本面向無任務</span>' : ''}</h4>
+              <div class="sub">${m.subtitle}</div>
+            </div>
+            <span class="dim-month-prog ${p.total > 0 && p.done === p.total ? 'done' : ''}">${p.done}/${p.total}</span>
+            <span class="chev">›</span>
+          </div>
+          <div class="dim-month-body">
+            ${m.weeks.map(w => {
+              const tasksInWeek = w.todos.map((t, i) => ({ ...t, _idx: i, _stepId: getStepId(m.month, w.wk, i) })).filter(t => (t.cat || 'BD') === cat);
+              if (tasksInWeek.length === 0) return '';
+              return `
+                <div class="dim-week-block">
+                  <div class="dim-week-head">
+                    <span class="dim-week-tag">W${w.wk}</span>
+                    <span class="dim-week-date">${w.dateRange}</span>
+                    <span class="dim-week-goal">${w.goal}</span>
+                  </div>
+                  ${tasksInWeek.map(t => {
+                    const checked = isDone(t._stepId);
+                    const owner = getOwner(t._stepId, t.owner);
+                    return `
+                      <div class="dim-task ${checked ? 'done' : ''}" data-step-id="${t._stepId}">
+                        <input type="checkbox" data-step-id="${t._stepId}" ${checked ? 'checked' : ''}>
+                        <button type="button" class="owner-pick owner-${owner}" data-step-id="${t._stepId}" title="點擊切換負責人">${owner === 'empty' ? '?' : owner}</button>
+                        <span class="dim-task-text">${t.text}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }).join('') || '<div class="empty-mark">本月本面向無任務</div>'}
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+  bindHandlers(detail);
+}
+
+function closeDim() {
+  document.getElementById('dim-detail').classList.remove('is-open');
+  document.querySelectorAll('.dim-card').forEach(c => c.classList.remove('open'));
+  openedDim = null;
+}
+function toggleDimMonth(m) {
+  const el = document.querySelector(`.dim-month[data-month="${m}"]`);
+  if (el) el.classList.toggle('open');
+}
+
+// ============================================
+// RENDER · MONTHLY KANBAN (Tab 2)
+// ============================================
+function renderMonths() {
+  const container = document.getElementById('months-container'); if (!container) return;
+  const cm = currentMonthNum();
+  container.innerHTML = monthsData.map(m => {
+    const grouped = { BD: [], Media: [], Content: [], Ops: [] };
+    m.weeks.forEach(w => w.todos.forEach((todo, i) => {
+      const stepId = getStepId(m.month, w.wk, i);
+      const cat = grouped[todo.cat] ? todo.cat : 'BD';
+      grouped[cat].push({ ...todo, wk: w.wk, dateRange: w.dateRange, stepId });
+    }));
+    const isOpen = m.month === cm ? 'open' : '';
+    return `
+      <div class="month-card ${m.month === cm ? 'is-current' : ''} ${isOpen}" data-month="${m.month}">
+        <div class="month-card-head" onclick="toggleMonth(${m.month})">
+          <div class="month-num-big">${m.month}</div>
+          <div class="month-info">
+            <h3>${m.month} 月 · ${m.theme}</h3>
+            <div class="sub">${m.subtitle}</div>
+          </div>
+          <div class="month-progress-wrap">
+            <span class="month-progress-text" id="mp-text-${m.month}">0/0</span>
+            <div class="month-progress-bar"><div class="month-progress-fill" id="mp-fill-${m.month}" style="width:0%"></div></div>
+          </div>
+          <span class="chev">›</span>
+        </div>
+        <div class="month-body">
+          <p class="desc">${m.description}</p>
+          <div class="kanban-grid">
+            ${CAT_KEYS.map(cat => renderKanbanCol(cat, grouped[cat])).join('')}
+          </div>
+          <div class="month-kpi-card">
+            <div class="label">本月 KPI</div>
+            ${m.kpi}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderKanbanCol(cat, tasks) {
+  return `
+    <div class="kanban-col cat-${cat}">
+      <div class="kanban-col-head">
+        <span class="cat-name"><span class="cat-dot"></span>${CAT_LABELS[cat]}</span>
+        <span class="cnt">${tasks.length}</span>
+      </div>
+      <div class="kanban-col-body">
+        ${tasks.length === 0 ? '<div class="kanban-empty">本月無</div>' : tasks.map(t => renderTaskCard(t)).join('')}
+      </div>
+    </div>`;
+}
+function renderTaskCard(task) {
+  const checked = isDone(task.stepId);
+  const owner = getOwner(task.stepId, task.owner);
+  return `
+    <div class="task-card ${checked ? 'is-done' : ''}" data-step-id="${task.stepId}">
+      <div class="task-card-head">
+        <input type="checkbox" class="task-card-cb" data-step-id="${task.stepId}" ${checked ? 'checked' : ''}>
+        <span class="wk-tag">W${task.wk}</span>
+        <button type="button" class="owner-pick owner-${owner}" data-step-id="${task.stepId}" style="margin-left:auto;" title="點擊切換負責人">${owner === 'empty' ? '?' : owner}</button>
+      </div>
+      <div class="task-card-text">${task.text}</div>
+    </div>`;
+}
+function toggleMonth(m) {
+  const card = document.querySelector(`.month-card[data-month="${m}"]`);
+  if (card) card.classList.toggle('open');
+}
+
+// ============================================
+// RENDER · SEGMENTS MATRIX (Tab 3)
+// ============================================
+function renderSegments() {
+  const container = document.getElementById('seg-matrix'); if (!container) return;
+  container.innerHTML = segments.map(s => `
+    <div class="seg-row">
+      <div class="seg-label">
+        <div class="seg-num">${s.num}</div>
+        <h4>${s.name}</h4>
+        <span class="seg-driver">${s.driver}</span>
+        <p>${s.desc}</p>
+      </div>
+      ${['A', 'B', 'C'].map(t => `
+        <div class="seg-cell tier-${t}">
+          <span class="tier-tag">${t} 級</span>
+          <h5>${s.tiers[t].title}</h5>
+          <div class="seg-cell-desc">${s.tiers[t].desc}</div>
+          <div class="seg-cell-stat">${s.tiers[t].stat}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ============================================
+// RENDER · KPI (Tab 4)
+// ============================================
+function kpiStatus(k, val) {
+  if (val === '' || val === undefined || val === null) return { cls: 's-na', label: '—' };
+  const num = parseFloat(String(val).replace(/[^0-9.\-]/g, ''));
+  if (isNaN(num)) return { cls: 's-na', label: '—' };
+  if (num >= k.target) return { cls: 's-on', label: '達標' };
+  if (num >= k.warn) return { cls: 's-warn', label: '注意' };
+  return { cls: 's-off', label: '未達' };
+}
+
+function renderKpiSummary() {
+  const el = document.getElementById('kpi-summary'); if (!el) return;
+  let on = 0, warn = 0, off = 0, na = 0;
+  kpis.forEach(k => {
+    const v = state.kpi?.[k.key]?.actual;
+    const st = kpiStatus(k, v).cls;
+    if (st === 's-on') on++; else if (st === 's-warn') warn++; else if (st === 's-off') off++; else na++;
+  });
+  const overall = progressOverall();
+  el.innerHTML = `
+    <div class="kpi-stat-card green"><div class="lbl">達標</div><div class="val">${on}</div><div class="meta">/ 12 KPI</div></div>
+    <div class="kpi-stat-card amber"><div class="lbl">注意</div><div class="val">${warn}</div><div class="meta">需追加力度</div></div>
+    <div class="kpi-stat-card red"><div class="lbl">未達 / 警戒</div><div class="val">${off}</div><div class="meta">需立即介入</div></div>
+    <div class="kpi-stat-card"><div class="lbl">未填報</div><div class="val">${na}</div><div class="meta">總體任務 ${overall.pct}%</div></div>
+  `;
+}
+
+function renderKpiTable() {
+  const tbody = document.getElementById('kpi-tbody'); if (!tbody) return;
+  tbody.innerHTML = kpis.map(k => {
+    const val = state.kpi?.[k.key]?.actual ?? '';
+    const st = kpiStatus(k, val);
+    const catColor = k.cat === 'BD' ? 'var(--bd)' : k.cat === 'Media' ? 'var(--media)' : k.cat === 'Content' ? 'var(--content)' : 'var(--ops)';
+    return `
+      <tr data-kpi="${k.key}">
+        <td class="kpi-name">${k.name}</td>
+        <td><span style="font-size:11px; padding:3px 8px; border-radius:5px; background:#fafafa; color:${catColor}; font-weight:600;">${CAT_LABELS[k.cat]}</span></td>
+        <td class="kpi-target">≥ ${k.target.toLocaleString()} ${k.unit}</td>
+        <td class="kpi-warn">&lt; ${k.warn.toLocaleString()} ${k.unit}</td>
+        <td style="text-align:right;"><input class="kpi-input" type="text" placeholder="—" value="${val}" data-kpi="${k.key}"></td>
+        <td><span class="kpi-status ${st.cls}" data-status="${k.key}">${st.label}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ============================================
+// RENDER · OVERALL + HERO
+// ============================================
+function updateMonthProgress(m) {
+  const p = progressForMonth(m);
+  const text = document.getElementById(`mp-text-${m}`);
+  const fill = document.getElementById(`mp-fill-${m}`);
+  if (text) text.textContent = `${p.done}/${p.total}`;
+  if (fill) fill.style.width = p.pct + '%';
+}
+function updateOverall() {
+  const p = progressOverall();
+  const elPct = document.getElementById('overall-pct');
+  const elFrac = document.getElementById('overall-frac');
+  const pill = document.getElementById('overall-pill');
+  if (elPct) elPct.textContent = p.pct + '%';
+  if (elFrac) elFrac.textContent = `${p.done} / ${p.total} 任務完成`;
+  if (pill) pill.textContent = `總進度 ${p.done}/${p.total}（${p.pct}%）`;
+}
+function updateHeroWeek() {
+  const cm = currentMonthNum();
+  const m = monthsData.find(x => x.month === cm) || monthsData[0];
+  const w = currentWeekObj(m);
+  const el = document.getElementById('hero-this-week');
+  if (el) el.innerHTML = `本週 <strong>W${w.wk} · ${w.dateRange}</strong><br>${w.goal}`;
+}
+
+// ============================================
+// DOCUMENT-LEVEL EVENT DELEGATION
+// (fires regardless of when DOM is rendered)
+// ============================================
+function handleStepCheck(stepId, checked) {
+  state.steps = state.steps || {};
+  state.steps[stepId] = { done: checked, updated: new Date().toISOString() };
+  document.querySelectorAll(`input[type=checkbox][data-step-id="${stepId}"]`).forEach(other => { other.checked = checked; });
+  document.querySelectorAll(`.dim-task[data-step-id="${stepId}"]`).forEach(el => el.classList.toggle('done', checked));
+  document.querySelectorAll(`.task-card[data-step-id="${stepId}"]`).forEach(el => el.classList.toggle('is-done', checked));
+  save();
+  const month = parseInt(stepId.match(/^m(\d+)/)[1]);
+  updateMonthProgress(month);
+  updateOverall();
+  renderTimeline();
+  refreshDimCardStats();
+  if (openedDim) {
+    const p = progressForCatMonth(openedDim, month);
+    const pill = document.querySelector(`#dim-detail .dim-month[data-month="${month}"] .dim-month-prog`);
+    if (pill) {
+      pill.textContent = `${p.done}/${p.total}`;
+      pill.classList.toggle('done', p.total > 0 && p.done === p.total);
+    }
+  }
+  updateHeroWeek();
+}
+
+// Refresh the 4 big dim cards' progress numbers WITHOUT replacing innerHTML
+// (so click handlers stay alive).
+function refreshDimCardStats() {
+  const cm = currentMonthNum();
+  CAT_KEYS.forEach(cat => {
+    const card = document.querySelector(`.dim-card[data-cat="${cat}"]`);
+    if (!card) return;
+    const all = progressForCat(cat);
+    const thisMonth = progressForCatMonth(cat, cm);
+    const pctEl = card.querySelector('.dim-pct-num');
+    const fracEl = card.querySelector('.dim-pct-frac');
+    const barEl = card.querySelector('.dim-bar > div');
+    const chips = card.querySelectorAll('.dim-chip');
+    if (pctEl) pctEl.innerHTML = `${all.pct}<span style="font-size:18px;">%</span>`;
+    if (fracEl) fracEl.textContent = `${all.done} / ${all.total}`;
+    if (barEl) barEl.style.width = all.pct + '%';
+    if (chips[0]) chips[0].textContent = `本月 (${cm} 月) ${thisMonth.done}/${thisMonth.total}`;
+  });
+}
+
+// Single click delegator for the entire document.
+document.addEventListener('click', e => {
+  const ownerBtn = e.target.closest('.owner-pick[data-step-id]');
+  if (ownerBtn) {
+    e.stopPropagation();
+    e.preventDefault();
+    cycleOwner(ownerBtn.dataset.stepId, ownerBtn);
+    return;
+  }
+  // Stop checkbox clicks from bubbling to parent toggleMonth/toggleDimMonth handlers
+  const cb = e.target.closest('input[type=checkbox][data-step-id]');
+  if (cb) e.stopPropagation();
+});
+
+document.addEventListener('change', e => {
+  const cb = e.target.closest('input[type=checkbox][data-step-id]');
+  if (!cb) return;
+  handleStepCheck(cb.dataset.stepId, cb.checked);
+});
+
+// Stub kept for backward compat with old call sites
+function bindHandlers() {}
+
+function bindKpiInputs() {
+  document.querySelectorAll('.kpi-input[data-kpi]').forEach(input => {
+    input.addEventListener('input', () => {
+      const key = input.dataset.kpi;
+      state.kpi = state.kpi || {};
+      state.kpi[key] = { actual: input.value, updated: new Date().toISOString() };
+      const k = kpis.find(x => x.key === key);
+      const st = kpiStatus(k, input.value);
+      const stEl = document.querySelector(`.kpi-status[data-status="${key}"]`);
+      if (stEl) {
+        stEl.className = `kpi-status ${st.cls}`;
+        stEl.textContent = st.label;
+      }
+      renderKpiSummary();
+      save();
+    });
+  });
+}
+
+// ============================================
+// EXPORT / IMPORT / RESET (kept compatible)
+// ============================================
+window.exportReport = function() {
+  const now = new Date();
+  let md = `# 2026 客戶開發行動計畫 · 進度報告 (v0508)\n\n`;
+  md += `產出時間：${now.toLocaleString('zh-TW', { hour12: false })}\n\n`;
+  const overall = progressOverall();
+  md += `## 總體進度\n\n- 完成：${overall.done} / ${overall.total}（${overall.pct}%）\n\n`;
+
+  md += `## 四大面向進度\n\n| 面向 | 完成 | 總計 | 比例 |\n|---|---:|---:|---:|\n`;
+  CAT_KEYS.forEach(c => { const p = progressForCat(c); md += `| ${CAT_LABELS[c]} | ${p.done} | ${p.total} | ${p.pct}% |\n`; });
+
+  md += `\n## KPI 實績\n\n| 指標 | 面向 | 目標 | 警戒 | 實績 | 狀態 |\n|---|---|---|---|---|---|\n`;
+  kpis.forEach(k => {
+    const v = state.kpi?.[k.key]?.actual ?? '';
+    const st = kpiStatus(k, v);
+    md += `| ${k.name} | ${CAT_LABELS[k.cat]} | ≥${k.target}${k.unit} | <${k.warn}${k.unit} | ${v || '—'} | ${st.label} |\n`;
+  });
+
+  md += `\n## 月度任務詳情\n\n`;
+  monthsData.forEach(m => {
+    const p = progressForMonth(m.month);
+    md += `### ${m.month} 月 · ${m.theme}（${p.done}/${p.total}）\n*${m.subtitle}*\n\n`;
+    m.weeks.forEach(w => {
+      md += `**W${w.wk} · ${w.dateRange}｜${w.goal}**\n\n`;
+      w.todos.forEach((todo, i) => {
+        const stepId = getStepId(m.month, w.wk, i);
+        const checked = isDone(stepId);
+        const owner = getOwner(stepId, todo.owner);
+        md += `- [${checked ? 'x' : ' '}] [${owner === 'empty' ? '?' : owner}] [${CAT_LABELS[todo.cat || 'BD']}] ${todo.text}\n`;
+      });
+      md += `\n`;
+    });
+    md += `---\n\n`;
+  });
+
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `行動計畫進度報告_${now.toISOString().slice(0,10)}.md`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+window.exportData = function() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `行動計畫備份_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+window.importData = function() {
+  const input = document.getElementById('import-file');
+  input.value = '';
+  input.onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (confirm('確定用此備份覆蓋現有資料？')) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+          location.reload();
+        }
+      } catch(err) { alert('檔案格式錯誤'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+};
+window.resetData = function() {
+  if (confirm('確定重置所有勾選與 KPI 實績？此操作無法復原。\n建議先「備份 JSON」再執行。')) {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+};
+
+// ============================================
+// INIT
+// ============================================
+function init() {
+  migrateOwners();
+  renderTimeline();
+  renderDimGrid();
+  renderMonths();
+  renderSegments();
+  renderKpiTable();
+  renderKpiSummary();
+  bindHandlers();
+  bindKpiInputs();
+  monthsData.forEach(m => updateMonthProgress(m.month));
+  updateOverall();
+  updateHeroWeek();
+  renderLastSaved();
+}
+init();
+</script>
+
+</body></html>

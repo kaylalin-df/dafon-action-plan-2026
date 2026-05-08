@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大豐 客戶開發追蹤 · 2026 H2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="companies_master_seed.js" onerror="console.warn('master seed not loaded — using sample data')"></script>
+<script src="preview_seed.js" onerror="console.warn('preview seed not loaded — using empty demo data')"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif; background: #f5f5f7; color: #1d1d1f; }
+  .card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.04); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .tab-btn { padding: 10px 18px; border-radius: 12px 12px 0 0; font-size: 14px; font-weight: 500; color: #6e6e73; cursor: pointer; border: none; background: transparent; font-family: inherit; }
+  .tab-btn.active { background: #fff; color: #1d1d1f; }
+  .tab-btn.disabled { color: #c7c7cc; cursor: not-allowed; }
+  input, select, textarea { font-family: inherit; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+  .btn { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; font-family: inherit; }
+  .btn-primary { background: #1d1d1f; color: #fff; }
+  .btn-primary:hover { background: #000; }
+  .btn-primary:disabled { background: #c7c7cc; cursor: not-allowed; }
+  .btn-secondary { background: #fff; color: #1d1d1f; border-color: #e5e5ea; }
+  .btn-secondary:hover { background: #f5f5f7; }
+  .btn-danger { background: #fff; color: #dc2626; border-color: #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .status-未開始 { background: #f5f5f7; color: #6e6e73; }
+  .status-進行中 { background: #fef3c7; color: #92400e; }
+  .status-已完成 { background: #d1fae5; color: #065f46; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th, td { padding: 12px 14px; text-align: left; font-size: 13px; }
+  th { background: #f5f5f7; font-weight: 600; color: #6e6e73; position: sticky; top: 0; }
+  tbody tr { border-top: 1px solid #f0f0f3; cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: #fafafa; }
+  .panel-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .panel-overlay.open { opacity: 1; pointer-events: auto; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 560px; background: #fff; z-index: 50; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transform: translateX(100%); transition: transform 0.25s ease; display: flex; flex-direction: column; }
+  .panel.open { transform: translateX(0); }
+  .panel-head { padding: 20px 24px; border-bottom: 1px solid #f0f0f3; flex-shrink: 0; }
+  .panel-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  .panel-foot { padding: 16px 24px; border-top: 1px solid #f0f0f3; display: flex; gap: 10px; justify-content: flex-end; flex-shrink: 0; background: #fafafa; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: #6e6e73; margin-bottom: 5px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid #e5e5ea; border-radius: 8px; font-size: 14px; background: #fff; }
+  .field textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+  .section-title { font-size: 13px; font-weight: 600; color: #1d1d1f; margin: 20px 0 10px; padding-top: 12px; border-top: 1px solid #f0f0f3; }
+  .section-title:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+  .section-accordion { border-bottom: 1px solid #f0f0f3; }
+  .section-accordion:last-child { border-bottom: none; }
+  .section-accordion > summary { display: flex; align-items: center; gap: 10px; padding: 13px 2px; cursor: pointer; font-size: 14px; font-weight: 600; color: #1d1d1f; user-select: none; list-style: none; }
+  .section-accordion > summary::-webkit-details-marker { display: none; }
+  .section-accordion > summary:hover { color: #000; }
+  .section-accordion > summary .chev { display: inline-block; transition: transform 0.2s ease; color: #86868b; font-size: 11px; width: 10px; }
+  .section-accordion[open] > summary .chev { transform: rotate(90deg); }
+  .section-accordion > summary .sec-name { flex: 1; }
+  .section-accordion > summary .sec-count { font-size: 11px; color: #86868b; font-weight: 500; background: #f5f5f7; padding: 2px 9px; border-radius: 999px; min-width: 36px; text-align: center; }
+  .section-accordion > summary .sec-count.complete { background: #d1fae5; color: #065f46; }
+  .section-body { padding: 2px 0 14px; }
+  .panel-overall { padding: 0 24px 14px; border-bottom: 1px solid #f0f0f3; background: #fafafa; }
+  .panel-overall .label { font-size: 11px; color: #6e6e73; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .panel-overall .bar { height: 4px; background: #e5e5ea; border-radius: 2px; overflow: hidden; }
+  .panel-overall .fill { height: 100%; background: #10b981; transition: width 0.25s; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1d1d1f; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; z-index: 100; opacity: 0; transition: all 0.25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #dc2626; }
+  .banner { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
+  .banner-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .progress-bar { height: 6px; background: #e5e5ea; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: #10b981; transition: width 0.3s; }
+  .filter-select { padding: 7px 28px 7px 12px; border: 1px solid #e5e5ea; border-radius: 8px; font-size: 13px; background: #fff; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6"><path fill="%236e6e73" d="M0 0l5 6 5-6z"/></svg>'); background-repeat: no-repeat; background-position: right 10px center; }
+  .search-input { padding: 8px 12px 8px 34px; border: 1px solid #e5e5ea; border-radius: 8px; font-size: 13px; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%236e6e73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>') no-repeat 10px center; min-width: 220px; }
+  .empty-state { text-align: center; padding: 60px 20px; color: #86868b; }
+  .chip-group { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0; }
+  .chip-opt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #e5e5ea; border-radius: 999px; font-size: 12px; cursor: pointer; background: #fff; transition: all 0.15s; user-select: none; }
+  .chip-opt:hover { background: #f5f5f7; }
+  .chip-opt input { margin: 0; accent-color: #1d1d1f; }
+  .chip-opt.checked { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+  .chip-opt.checked input { accent-color: #fff; }
+  .chip-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 500; background: #eef2ff; color: #3730a3; margin-right: 4px; }
+  .tier-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .tier-A { background: #fef3c7; color: #92400e; }
+  .tier-B { background: #d1fae5; color: #065f46; }
+  .tier-C { background: #dbeafe; color: #1e40af; }
+  .tier-D { background: #f1f5f9; color: #475569; }
+  .tier-X { background: #fef2f2; color: #b91c1c; opacity: 0.75; }
+  .tier-fill-A { background: #f59e0b; }
+  .tier-fill-B { background: #10b981; }
+  .tier-fill-C { background: #3b82f6; }
+  .tier-fill-D { background: #94a3b8; }
+  .tier-fill-X { background: #dc2626; opacity: 0.5; }
+  .tier-badge[data-tip] { position: relative; cursor: help; }
+  .tier-badge[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1d1d1f;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
+    z-index: 60;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    letter-spacing: 0;
+  }
+  .tier-badge[data-tip]:hover::before {
+    content: '';
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: #1d1d1f;
+    z-index: 60;
+    pointer-events: none;
+  }
+  .help-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #f5f5f7; color: #6e6e73; font-size: 13px; cursor: pointer; border: 1px solid #e5e5ea; transition: all 0.15s; font-family: inherit; }
+  .help-btn:hover { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+  .help-popover { position: absolute; top: calc(100% + 8px); right: 0; background: #fff; border: 1px solid #e5e5ea; border-radius: 14px; padding: 16px 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.12); min-width: 320px; z-index: 40; }
+  .help-popover.hidden { display: none; }
+  .help-popover h4 { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #1d1d1f; }
+  .help-popover .tier-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 12px; }
+  .help-popover .tier-row .desc { color: #6e6e73; line-height: 1.5; }
+  .help-popover .tier-row .title { color: #1d1d1f; font-weight: 500; margin-bottom: 2px; }
+  .filter-drawer { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 14px; margin-top: 14px; border-top: 1px solid #f0f0f3; align-items: center; }
+  .filter-drawer.hidden { display: none; }
+  .badge-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; border-radius: 9px; background: #10b981; color: #fff; font-size: 10px; font-weight: 600; margin-left: 6px; padding: 0 6px; }
+  .badge-count.hidden { display: none; }
+
+  /* ================= Overview · Modern 循環產業風 ================= */
+  .ov-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+    border-radius: 28px;
+    padding: 40px;
+    border: 1px solid #d1fae5;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .ov-hero::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -10%;
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(16,185,129,0.10) 0%, transparent 65%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ov-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(52,211,153,0.08) 0%, transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ov-hero > * { position: relative; z-index: 1; }
+
+  .ring-wrap { position: relative; width: 210px; height: 210px; flex-shrink: 0; }
+  .ring-wrap svg { display: block; }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-center .pct { font-size: 48px; font-weight: 600; color: #064e3b; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .ring-center .frac { font-size: 13px; color: #047857; margin-top: 6px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ring-center .label { font-size: 10px; color: #10b981; text-transform: uppercase; letter-spacing: 0.15em; margin-top: 4px; font-weight: 600; }
+
+  .ov-hero h2 { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; color: #0c1f17; margin-bottom: 4px; line-height: 1.15; }
+  .ov-hero .eyebrow { font-size: 11px; color: #059669; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .ov-hero .subtitle { color: #57534e; font-size: 14px; max-width: 440px; line-height: 1.55; margin-bottom: 24px; }
+
+  .stat-mini { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+  .stat-mini .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .stat-mini.done .dot { background: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,0.15); }
+  .stat-mini.progress .dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,0.15); }
+  .stat-mini.todo .dot { background: #d6d3d1; box-shadow: 0 0 0 4px rgba(214,211,209,0.3); }
+  .stat-mini .label { color: #78716c; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 500; }
+  .stat-mini .value { font-weight: 600; color: #0c1f17; font-size: 22px; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .ov-user-card {
+    background: #fff;
+    border: 1px solid #ecfdf5;
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .ov-user-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(6,95,70,0.08); }
+  .ov-user-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .ov-user-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 15px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 10px rgba(5,150,105,0.25);
+    position: relative; z-index: 1;
+  }
+  .ov-user-name { font-size: 12px; color: #78716c; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; margin-bottom: 6px; position: relative; z-index: 1; }
+  .ov-user-done { font-size: 42px; font-weight: 600; color: #0c1f17; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+  .ov-user-done-label { font-size: 12px; color: #78716c; margin-top: 6px; position: relative; z-index: 1; }
+  .ov-user-split {
+    display: flex; margin-top: 18px; height: 6px;
+    border-radius: 3px; overflow: hidden;
+    background: #f5f5f4;
+    position: relative; z-index: 1;
+  }
+  .ov-user-split .done-bar { background: linear-gradient(90deg, #10b981, #059669); }
+  .ov-user-split .prog-bar { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .ov-user-legend { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: #78716c; position: relative; z-index: 1; }
+
+  .ov-card {
+    background: #fff;
+    border: 1px solid #f5f5f4;
+    border-radius: 20px;
+    padding: 24px 26px;
+  }
+  .ov-card h3 { font-size: 15px; font-weight: 600; color: #0c1f17; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .ov-card .sec-sub { font-size: 12px; color: #a8a29e; margin-bottom: 18px; }
+
+  .module-row { display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; }
+  .module-row + .module-row { border-top: 1px dashed #f5f5f4; }
+  .module-name { font-size: 13px; color: #1c1917; font-weight: 500; }
+  .module-bar-container { height: 8px; background: #f5f5f4; border-radius: 999px; overflow: hidden; }
+  .module-bar-fill { height: 100%; background: linear-gradient(90deg, #34d399, #059669); transition: width 0.6s ease-out; border-radius: 999px; }
+  .module-count { font-size: 12px; color: #57534e; font-weight: 500; min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .recent-item { display: flex; gap: 12px; padding: 12px 0; }
+  .recent-item + .recent-item { border-top: 1px solid #f5f5f4; }
+  .recent-item .avatar-mini {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: white; font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .recent-item .meta { flex: 1; min-width: 0; }
+  .recent-item .who { font-size: 13px; color: #0c1f17; font-weight: 500; }
+  .recent-item .what { font-size: 12px; color: #57534e; margin-top: 1px; }
+  .recent-item .when { font-size: 11px; color: #a8a29e; margin-top: 2px; }
+
+  .tier-dist-row { display: grid; grid-template-columns: 130px 1fr 60px; gap: 18px; align-items: center; padding: 10px 0; }
+  .tier-dist-row + .tier-dist-row { border-top: 1px solid #f5f5f4; }
+  .tier-dist-label { font-size: 13px; font-weight: 500; color: #1c1917; display: flex; align-items: center; gap: 8px; }
+  .tier-dist-bar {
+    height: 36px; border-radius: 12px;
+    display: flex; align-items: center; padding: 0 14px;
+    color: #fff; font-weight: 600; font-size: 13px;
+    position: relative; overflow: hidden; min-width: 70px;
+    transition: width 0.6s ease-out;
+  }
+  .tier-dist-bar.tier-A { background: linear-gradient(135deg, #fbbf24, #d97706); }
+  .tier-dist-bar.tier-B { background: linear-gradient(135deg, #34d399, #059669); }
+  .tier-dist-bar.tier-C { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+  .tier-dist-bar.tier-D { background: linear-gradient(135deg, #94a3b8, #64748b); }
+  .tier-dist-bar.tier-X { background: linear-gradient(135deg, #e7e5e4, #d6d3d1); color: #78716c; }
+  .tier-dist-pct { font-size: 13px; color: #57534e; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .ov-footer {
+    margin-top: 28px; padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8faf8 0%, #ecfdf5 100%);
+    border: 1px solid #ecfdf5;
+    text-align: center;
+    font-size: 12px; color: #57534e;
+  }
+  .ov-footer strong { color: #059669; }
+  .user-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .user-modal-overlay.show { opacity: 1; pointer-events: auto; }
+  .user-modal { background: #fff; padding: 32px 28px; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); max-width: 380px; width: 90%; }
+  .user-modal h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .user-modal p { font-size: 13px; color: #6e6e73; margin-bottom: 20px; }
+  .user-btn { flex: 1; padding: 16px; border: 1px solid #e5e5ea; border-radius: 12px; font-size: 16px; font-weight: 500; cursor: pointer; background: #fff; font-family: inherit; transition: all 0.15s; }
+  .user-btn:hover { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+  .user-modal-close { position: absolute; top: 16px; right: 18px; font-size: 22px; color: #9ca3af; cursor: pointer; background: none; border: none; }
+  .user-modal-close:hover { color: #1d1d1f; }
+  @media (max-width: 640px) {
+    .hide-sm { display: none; }
+    .panel { max-width: 100%; }
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- Header -->
+<header class="max-w-7xl mx-auto px-6 pt-10 pb-4">
+  <div class="flex items-end justify-between flex-wrap gap-4">
+    <div>
+      <p class="text-xs tracking-widest text-gray-500 uppercase mb-1">Da Fon · Customer Tracker</p>
+      <h1 class="text-3xl font-semibold tracking-tight">客戶開發追蹤 2026 H2</h1>
+      <p class="text-gray-500 text-sm mt-1">共用 dashboard · 即時同步 Google Sheet</p>
+    </div>
+    <div class="flex items-center gap-2 text-sm relative">
+      <span class="text-gray-500">嗨，</span>
+      <span id="userDisplay" class="font-medium text-gray-800">—</span>
+      <button id="switchUserBtn" class="text-xs text-gray-400 hover:text-gray-700 underline ml-1">切換</button>
+      <button id="tierHelpBtn" class="help-btn ml-3" title="級別說明">ⓘ</button>
+      <div id="tierHelpPopover" class="help-popover hidden">
+        <h4>分級意義（上市櫃總庫）</h4>
+        <div class="tier-row"><span class="tier-badge tier-A">A</span><div><div class="title">客製深度提案</div><div class="desc">50 家核心目標，客製化 L1 提案</div></div></div>
+        <div class="tier-row"><span class="tier-badge tier-B">B</span><div><div class="title">高優先半客製</div><div class="desc">資本 ≥ 50 億 或 B2C 知名品牌，3 產業模板投遞</div></div></div>
+        <div class="tier-row"><span class="tier-badge tier-C">C</span><div><div class="title">標準 EDM</div><div class="desc">目標產業 · 資本 20–50 億</div></div></div>
+        <div class="tier-row"><span class="tier-badge tier-D">D</span><div><div class="title">公版 EDM 批量</div><div class="desc">目標產業 · 資本 5–20 億</div></div></div>
+        <div class="tier-row"><span class="tier-badge tier-X">X</span><div><div class="title">不主動開發</div><div class="desc">產業不符 / 資本偏小 / 存託憑證</div></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Tabs -->
+<div class="max-w-7xl mx-auto px-6">
+  <div class="flex gap-1 border-b border-gray-200">
+    <button class="tab-btn active" data-tab="overview">進度總覽</button>
+    <button class="tab-btn" data-tab="tier_a">A 級核心</button>
+    <button class="tab-btn" data-tab="tier_b">B 級模板</button>
+    <button class="tab-btn" data-tab="tier_c">C 級儲備</button>
+    <button class="tab-btn" data-tab="tier_d">D 級備用</button>
+    <button class="tab-btn" data-tab="tier_x">X 級排除</button>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="max-w-7xl mx-auto px-6 py-6">
+
+  <div id="configBanner" class="banner banner-error hidden">
+    <strong>尚未設定 API_URL。</strong>請依 <code>customer_tracker_setup.md</code> 部署 Apps Script 後，將網址貼入 HTML 檔開頭的 <code>API_URL</code> 常數。
+  </div>
+
+  <!-- Overview View -->
+  <section id="overviewView" class="hidden">
+    <!-- Hero · 核心進度 -->
+    <div class="ov-hero">
+      <div class="flex items-center gap-10 flex-wrap">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 220 220" width="210" height="210">
+            <circle cx="110" cy="110" r="92" fill="none" stroke="#d1fae5" stroke-width="16"/>
+            <circle id="heroRing" cx="110" cy="110" r="92" fill="none" stroke="url(#ringGrad)" stroke-width="16"
+                    stroke-dasharray="578" stroke-dashoffset="578" stroke-linecap="round"
+                    transform="rotate(-90 110 110)" style="transition: stroke-dashoffset 1s ease-out;"/>
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-center">
+            <div class="pct" id="heroPct">0%</div>
+            <div class="frac" id="heroFrac">0 / 50</div>
+            <div class="label">Completed</div>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0" style="min-width: 280px;">
+          <p class="eyebrow">A 級核心 · 主要目標</p>
+          <h2>循環客戶開發進度</h2>
+          <p class="subtitle">50 家產業錨點公司的深度資料收集與提案準備，驅動本季 ESG 循環行銷主戰線。</p>
+          <div class="grid grid-cols-3 gap-6">
+            <div>
+              <div class="stat-mini done"><span class="dot"></span><span class="label">已完成</span></div>
+              <div class="value" id="heroDone">0</div>
+            </div>
+            <div>
+              <div class="stat-mini progress"><span class="dot"></span><span class="label">進行中</span></div>
+              <div class="value" id="heroInProgress">0</div>
+            </div>
+            <div>
+              <div class="stat-mini todo"><span class="dot"></span><span class="label">未開始</span></div>
+              <div class="value" id="heroTodo">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 團隊貢獻 -->
+    <div id="ov_user_cards" class="grid md:grid-cols-2 gap-4 mb-5"></div>
+
+    <!-- 服務模組 + 動態 -->
+    <div class="grid md:grid-cols-2 gap-4 mb-5">
+      <div class="ov-card">
+        <h3>服務模組分佈</h3>
+        <p class="sec-sub">依主打模組分類的開發進度</p>
+        <div id="ov_module_list"></div>
+      </div>
+      <div class="ov-card">
+        <h3>最近動態</h3>
+        <p class="sec-sub">團隊最新編輯紀錄</p>
+        <div id="ov_recent_list"></div>
+      </div>
+    </div>
+
+    <!-- 總庫分級 -->
+    <div class="ov-card">
+      <div class="flex items-baseline justify-between mb-1">
+        <h3>上市櫃總庫 · 分級分佈</h3>
+        <span class="text-xs text-gray-400">共 <span id="ov_master_total">0</span> 家</span>
+      </div>
+      <p class="sec-sub">TWSE + TPEx 自動分類，可人工調整 tier 覆蓋</p>
+      <div id="ov_tier_dist" class="mt-3"></div>
+    </div>
+
+    <p class="ov-footer">📊 <strong>即時同步</strong>自 Google Sheet · 資料來源：TWSE + TPEx OpenAPI</p>
+  </section>
+
+  <!-- Data View (toolbar + table) -->
+  <div id="dataView">
+
+  <!-- Toolbar -->
+  <div class="card p-4 mb-4">
+    <!-- Primary row -->
+    <div class="flex items-center gap-3 flex-wrap">
+      <input id="searchBox" type="text" placeholder="搜尋公司名 / 股票代號" class="search-input">
+      <select id="filterTier" class="filter-select hidden">
+        <option value="">全部級別</option>
+      </select>
+      <select id="filterStatus" class="filter-select">
+        <option value="">全部狀態</option>
+        <option>未開始</option>
+        <option>進行中</option>
+        <option>已完成</option>
+      </select>
+      <button id="moreFiltersBtn" class="btn btn-secondary">
+        更多篩選 <span id="moreFiltersCount" class="badge-count hidden">0</span>
+      </button>
+
+      <div class="ml-auto flex items-center gap-3">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <span id="progressText" class="font-medium text-gray-800">0 / 0</span>
+          <div class="progress-bar w-28"><div id="progressFill" class="progress-fill" style="width: 0%"></div></div>
+        </div>
+        <button id="refreshBtn" class="btn btn-secondary">重新整理</button>
+        <button id="addBtn" class="btn btn-primary">+ 新增</button>
+      </div>
+    </div>
+
+    <!-- Drawer (more filters) -->
+    <div id="filterDrawer" class="filter-drawer hidden">
+      <select id="filterIndustry" class="filter-select"><option value="">全部產業</option></select>
+      <select id="filterAnchor" class="filter-select"><option value="">全部服務模組</option></select>
+      <select id="filterAssignee" class="filter-select">
+        <option value="">全部負責人</option>
+      </select>
+      <select id="filterServiceFit" class="filter-select">
+        <option value="">全部適合模組</option>
+        <option>Re:box</option>
+        <option>循環教育策展</option>
+        <option>再生禮贈品</option>
+        <option>再生自有商品</option>
+      </select>
+      <select id="filterMarket" class="filter-select">
+        <option value="">全部市場</option>
+        <option>上市</option>
+        <option>上櫃</option>
+      </select>
+      <select id="filterRegion" class="filter-select">
+        <option value="">全部區域</option>
+        <option>北部</option>
+        <option>中部</option>
+        <option>南部</option>
+        <option>外商</option>
+        <option>未知</option>
+      </select>
+      <button id="clearFiltersBtn" class="btn btn-secondary text-xs">全部清除</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card overflow-hidden">
+    <div id="tableWrap" class="overflow-x-auto" style="max-height: 70vh; overflow-y: auto;">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state hidden">
+        <p class="text-lg font-medium text-gray-700 mb-2">目前沒有資料</p>
+        <p class="text-sm">點右上「+ 新增」或去 Google Sheet 貼入公司清單</p>
+      </div>
+      <div id="loadingState" class="empty-state">
+        <p class="text-sm">載入中⋯</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-xs text-gray-400 mt-4 text-center">
+    所有資料儲存於 Google Sheet · 最後更新時間以 Sheet 為準
+  </p>
+
+  </div><!-- /#dataView -->
+</main>
+
+<!-- Side Panel (Edit) -->
+<div id="panelOverlay" class="panel-overlay"></div>
+<aside id="panel" class="panel">
+  <div class="panel-head">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="text-xs text-gray-500" id="panelSubtitle">編輯公司資料</p>
+        <h2 class="text-xl font-semibold mt-1" id="panelTitle">—</h2>
+      </div>
+      <button onclick="closePanel()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+    </div>
+  </div>
+  <div class="panel-overall hidden" id="panelOverall">
+    <div class="label"><span>完成度</span><span id="panelOverallText">0 / 0 (0%)</span></div>
+    <div class="bar"><div class="fill" id="panelOverallFill" style="width: 0%"></div></div>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+  <div class="panel-foot">
+    <button id="deleteBtn" class="btn btn-danger mr-auto hidden" onclick="deleteCurrent()">刪除</button>
+    <button id="promoteBtn" class="btn btn-secondary mr-auto hidden" onclick="promoteToA()">🎯 升為我的目標</button>
+    <button class="btn btn-secondary" onclick="closePanel()">取消</button>
+    <button id="saveBtn" class="btn btn-primary" onclick="saveCurrent()">儲存</button>
+  </div>
+</aside>
+
+<div id="toast" class="toast">已儲存</div>
+
+<div id="userModal" class="user-modal-overlay">
+  <div class="user-modal relative">
+    <button id="userModalClose" class="user-modal-close hidden">&times;</button>
+    <h2>你是誰？</h2>
+    <p>你的所有操作會記錄於 Google Sheet 供團隊追蹤。</p>
+    <div class="flex gap-3" id="userModalButtons"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — 部署 Apps Script 後，把「網頁應用程式網址」貼在下方
+   ============================================================ */
+const API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+/* ============================================================ */
+
+/* ============================================================
+   使用者清單 — 要改人就改這一行（例如加 'Sophia'、把 'Wei' 改名）
+   影響範圍：登入 modal / 負責人篩選 / 負責人欄位 / 進度總覽卡
+   ============================================================ */
+const USERS = ['Kayla', 'Wei'];
+
+const TIER_TIPS = {
+  A: 'A · 客製深度提案（50 家核心目標）',
+  B: 'B · 高優先半客製（資本 ≥ 50 億 或 B2C 品牌）',
+  C: 'C · 標準 EDM（目標產業 · 資本 20–50 億）',
+  D: 'D · 公版 EDM 批量（目標產業 · 資本 5–20 億）',
+  X: 'X · 不主動開發（產業不符 / 資本偏小 / DR）'
+};
+
+const TABS = {
+  companies_a: {
+    label: 'A 層 · 上市櫃 50 家',
+    columns: [
+      { key: 'name', label: '公司', width: '180px' },
+      { key: 'ticker', label: '代號', width: '70px' },
+      { key: 'industry', label: '產業', width: '120px' },
+      { key: 'service_fit', label: '適合模組', width: '180px', type: 'chips' },
+      { key: 'anchor', label: '主要服務模組', width: '140px' },
+      { key: 'assignee', label: '負責人', width: '90px' },
+      { key: 'status', label: '狀態', width: '90px', type: 'status' },
+      { key: 'updated_at', label: '更新', width: '90px', type: 'date' }
+    ],
+    sections: [
+      { title: '基本資料', fields: [
+        { key: 'name', label: '公司名', required: true },
+        { key: 'ticker', label: '股票代號' },
+        { key: 'industry', label: '產業', type: 'select', options: ['食品飲料','連鎖餐飲','美妝日用','家用消費品','半導體','電子零組件','3C消費電子','零售通路','健身運動','遊戲娛樂','紡織運動','金融保險','百貨量販','生技醫療','觀光餐旅','建設開發','汽車','重工業','化工能源','運輸','其他電子業','其他'] },
+        { key: 'hq', label: '總部', type: 'select', options: ['北部','中部','南部','外商'] },
+        { key: 'anchor', label: '主要服務模組', type: 'select', options: ['','Re:box 回收行動','再生商品 共創','循環教育 策展','公司內循環禮品','其他'] }
+      ]},
+      { title: '永續報告書', fields: [
+        { key: 'report_year', label: '報告書年度', placeholder: '例：2024' },
+        { key: 'report_url', label: '報告書連結', type: 'url' },
+        { key: 'carbon_target', label: '減碳目標（年/百分比）', type: 'textarea' },
+        { key: 'waste_data', label: '廢棄物/資源循環數據', type: 'textarea' },
+        { key: 'circular_mention', label: '是否提及循環經濟/再生料', type: 'textarea', placeholder: '有/無 + 具體內容（再生料來源、比例等）' },
+        { key: 'partner_mentioned', label: '報告書內已具名合作循環廠商', type: 'textarea', placeholder: '沒有則留空' }
+      ]},
+      { title: '消費者接觸面 · 判斷回收/策展適合度', fields: [
+        { key: 'store_count', label: '門市 / 據點數' },
+        { key: 'member_size', label: '會員規模 / 主要消費客群', type: 'textarea' },
+        { key: 'csr_activities', label: '近 2 年 CSR / 永續活動', type: 'textarea', placeholder: '活動名稱、時間、合作對象' }
+      ]},
+      { title: '員工 / 場域面 · 判斷禮贈品適合度', fields: [
+        { key: 'employee_count', label: '員工人數' },
+        { key: 'branch_count', label: '分行 / 分公司數' },
+        { key: 'revenue', label: '最新年度營收' },
+        { key: 'gift_cycle', label: '禮贈品採購週期', type: 'textarea', placeholder: '查得到再填，例：年中 / 年終 / 股東會' }
+      ]},
+      { title: 'ESG / 採購窗口 1', fields: [
+        { key: 'contact1_name', label: '姓名' },
+        { key: 'contact1_title', label: '職稱' },
+        { key: 'contact1_dept', label: '部門' },
+        { key: 'contact1_email', label: 'Email' },
+        { key: 'contact1_source', label: '來源（URL 或說明）', type: 'textarea' }
+      ]},
+      { title: 'ESG / 採購窗口 2', fields: [
+        { key: 'contact2_name', label: '姓名' },
+        { key: 'contact2_title', label: '職稱' },
+        { key: 'contact2_dept', label: '部門' },
+        { key: 'contact2_email', label: 'Email' },
+        { key: 'contact2_source', label: '來源（URL 或說明）', type: 'textarea' }
+      ]},
+      { title: '適合服務模組', fields: [
+        { key: 'service_fit', label: '可複選（看完資料後由負責窗口統整標註）', type: 'multiselect', options: ['Re:box','循環教育策展','再生禮贈品','再生自有商品'] }
+      ]},
+      { title: '備註與指派', fields: [
+        { key: 'note', label: '備註 / AI 摘要重點', type: 'textarea' },
+        { key: 'assignee', label: '負責人', type: 'select', options: ['', ...USERS] },
+        { key: 'status', label: '狀態', type: 'select', options: ['未開始','進行中','已完成'] }
+      ]}
+    ]
+  },
+  companies_master: {
+    label: '上市櫃總庫 (1,900+)',
+    columns: [
+      { key: 'tier', label: '級別', width: '60px', type: 'tier' },
+      { key: 'market', label: '市場', width: '60px' },
+      { key: 'ticker', label: '代號', width: '70px' },
+      { key: 'name', label: '公司', width: '180px' },
+      { key: 'industry_internal', label: '內部分類', width: '110px' },
+      { key: 'industry_twse', label: '產業別', width: '140px' },
+      { key: 'capital_oku', label: '資本(億)', width: '80px', type: 'number' },
+      { key: 'region', label: '區域', width: '70px' },
+      { key: 'note_auto', label: '備註', width: '220px' }
+    ],
+    sections: [
+      { title: '基本資料（自動匯入）', fields: [
+        { key: 'market', label: '市場', type: 'select', options: ['上市','上櫃'] },
+        { key: 'ticker', label: '股票代號' },
+        { key: 'name', label: '公司簡稱' },
+        { key: 'industry_twse', label: 'TWSE/TPEx 產業別' },
+        { key: 'industry_internal', label: '內部分類' },
+        { key: 'capital_oku', label: '資本額（億元）' },
+        { key: 'region', label: '區域', type: 'select', options: ['北部','中部','南部','外商','未知'] }
+      ]},
+      { title: '分級 · 可人工調整', fields: [
+        { key: 'tier', label: '級別', type: 'select', options: ['A','B','C','D','X'] },
+        { key: 'note_auto', label: '自動備註', type: 'textarea' }
+      ]}
+    ]
+  },
+  // companies_b 與 brands 已從 UI 移除（步驟 1：清理空 tab）
+  // 若未來要恢復，重新加到此處並在 tab 列加入對應 button
+};
+
+/* ============================================================
+   級別虛擬 tab：把 tier tab 對應到背後的資料表
+   - tier_a  → companies_a (50 家豐富欄位，含 ESG/窗口/服務模組)
+   - tier_b~x → companies_master 過濾該級別
+   ============================================================ */
+const TIER_LABELS = { A: 'A 級核心', B: 'B 級模板', C: 'C 級儲備', D: 'D 級備用', X: 'X 級排除' };
+TABS.tier_a = Object.assign({}, TABS.companies_a, {
+  label: TIER_LABELS.A,
+  backendSheet: 'companies_a'
+});
+['B','C','D','X'].forEach(t => {
+  TABS['tier_' + t.toLowerCase()] = Object.assign({}, TABS.companies_master, {
+    label: TIER_LABELS[t],
+    backendSheet: 'companies_master',
+    defaultTierFilter: t
+  });
+});
+
+let state = {
+  currentTab: 'overview',
+  currentUser: null,
+  rows: [],
+  editingId: null,
+  filters: { search: '', industry: '', anchor: '', assignee: '', status: '', serviceFit: '', tier: '', market: '', region: '' }
+};
+
+function $(id) { return document.getElementById(id); }
+
+function toast(msg, isError) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function fmtDate(v) {
+  if (!v) return '—';
+  const d = new Date(v);
+  if (isNaN(d)) return String(v).slice(0, 10);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${m}/${day} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function isConfigured() {
+  return API_URL && API_URL.indexOf('PASTE_YOUR') === -1 && API_URL.startsWith('https://');
+}
+
+async function api(method, params, body) {
+  if (!isConfigured()) throw new Error('API_URL 未設定');
+  if (method === 'GET') {
+    const q = new URLSearchParams(params).toString();
+    const res = await fetch(API_URL + '?' + q);
+    return res.json();
+  }
+  // POST with text/plain to avoid CORS preflight
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    redirect: 'follow'
+  });
+  return res.json();
+}
+
+// 預覽資料來自 preview_seed.js（未部署時用）。正式模式不使用此區塊。
+const PREVIEW = (typeof window !== 'undefined' && window.PREVIEW_SEED) || { a_layer: [], master_sample: [] };
+const DEMO_DATA = {
+  // 預覽模式：50 家公司本體（名稱/錨點等），但不注入任何進度假資料
+  // 實際進度（誰做了什麼、完成狀態）等部署後由 Google Sheet 提供
+  companies_a: PREVIEW.a_layer.map((c, i) => ({
+    id: 'A' + String(i + 1).padStart(2, '0'),
+    ...c,
+    status: '未開始',
+    assignee: '',
+    updated_at: '',
+    updated_by: ''
+  })),
+  companies_master: PREVIEW.master_sample
+};
+
+function toggleView() {
+  const isOverview = state.currentTab === 'overview';
+  $('overviewView').classList.toggle('hidden', !isOverview);
+  $('dataView').classList.toggle('hidden', isOverview);
+}
+
+async function loadData() {
+  toggleView();
+  if (state.currentTab === 'overview') {
+    await loadOverview();
+    return;
+  }
+  $('emptyState').classList.add('hidden');
+  const tab = TABS[state.currentTab];
+  const backend = (tab && tab.backendSheet) || state.currentTab;
+  const tierFilter = tab && tab.defaultTierFilter;
+
+  if (!isConfigured()) {
+    $('configBanner').classList.remove('hidden');
+    const hasSeed = backend === 'companies_master' && typeof window.MASTER_SEED !== 'undefined';
+    $('configBanner').innerHTML = hasSeed
+      ? '<strong>🎨 預覽模式</strong>（1,965 家實際上市櫃資料已載入供檢視）。尚未連線 Google Sheet，無法儲存編輯。依 <code>customer_tracker_setup.md</code> 部署後即為正式模式。'
+      : '<strong>🎨 目前為預覽模式。</strong>資料僅顯示於本瀏覽器，尚未連線 Google Sheet。依 <code>customer_tracker_setup.md</code> 部署後，將 Web App 網址貼入 <code>API_URL</code> 即為正式模式。';
+    let rows;
+    if (backend === 'companies_master' && Array.isArray(window.MASTER_SEED)) rows = window.MASTER_SEED;
+    else rows = DEMO_DATA[backend] || [];
+    state.rows = tierFilter ? rows.filter(r => r.tier === tierFilter) : rows;
+    renderAll();
+    return;
+  }
+  $('loadingState').classList.remove('hidden');
+  try {
+    const res = await api('GET', { action: 'list', tab: backend });
+    if (res.error) throw new Error(res.error);
+    const rows = res.rows || [];
+    state.rows = tierFilter ? rows.filter(r => r.tier === tierFilter) : rows;
+    renderAll();
+  } catch (err) {
+    toast('載入失敗：' + err.message, true);
+    $('loadingState').innerHTML = '<p class="text-red-600">載入失敗：' + err.message + '</p>';
+  }
+}
+
+async function loadOverview() {
+  // 從 companies_a 拿 A 層資料，從 master seed 拿 tier 分佈
+  let aRows = [];
+  let masterRows = [];
+  if (isConfigured()) {
+    try {
+      const [aRes, mRes] = await Promise.all([
+        api('GET', { action: 'list', tab: 'companies_a' }),
+        api('GET', { action: 'list', tab: 'companies_master' })
+      ]);
+      aRows = aRes.rows || [];
+      masterRows = mRes.rows || [];
+    } catch (err) {
+      toast('載入總覽失敗：' + err.message, true);
+    }
+  } else {
+    aRows = DEMO_DATA.companies_a || [];
+    masterRows = Array.isArray(window.MASTER_SEED) ? window.MASTER_SEED : (DEMO_DATA.companies_master || []);
+  }
+  renderOverview(aRows, masterRows);
+}
+
+function renderOverview(aRows, masterRows) {
+  // Hero · A 層整體進度
+  const total = aRows.length;
+  const done = aRows.filter(r => r.status === '已完成').length;
+  const inprogress = aRows.filter(r => r.status === '進行中').length;
+  const todo = total - done - inprogress;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const CIRC = 578; // 2π·92
+  const offset = CIRC * (1 - pct / 100);
+  setTimeout(() => { $('heroRing').setAttribute('stroke-dashoffset', offset); }, 80);
+  $('heroPct').textContent = pct + '%';
+  $('heroFrac').textContent = `${done} / ${total}`;
+  $('heroDone').textContent = done;
+  $('heroInProgress').textContent = inprogress;
+  $('heroTodo').textContent = todo;
+
+  // 團隊貢獻（USERS 動態）
+  const byUser = (user) => {
+    const rows = aRows.filter(r => r.assignee === user);
+    return {
+      done: rows.filter(r => r.status === '已完成').length,
+      inprogress: rows.filter(r => r.status === '進行中').length,
+      todo: rows.filter(r => !r.status || r.status === '未開始').length,
+      total: rows.length
+    };
+  };
+  const cols = USERS.length <= 2 ? 'md:grid-cols-2' : USERS.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4';
+  $('ov_user_cards').className = `grid ${cols} gap-4 mb-5`;
+  $('ov_user_cards').innerHTML = USERS.map(u => {
+    const s = byUser(u);
+    const doneW = s.total ? (s.done / s.total * 100) : 0;
+    const progW = s.total ? (s.inprogress / s.total * 100) : 0;
+    const initial = u.charAt(0).toUpperCase();
+    return `
+      <div class="ov-user-card">
+        <div class="ov-user-avatar">${initial}</div>
+        <div class="ov-user-name">${u}</div>
+        <div class="ov-user-done">${s.done}</div>
+        <div class="ov-user-done-label">已完成 · 共指派 ${s.total} 家</div>
+        <div class="ov-user-split">
+          <div class="done-bar" style="width:${doneW}%"></div>
+          <div class="prog-bar" style="width:${progW}%"></div>
+        </div>
+        <div class="ov-user-legend">
+          <span>進行中 ${s.inprogress}</span>
+          <span>未開始 ${s.todo}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 服務模組分佈（A 層 anchor 欄位）
+  const modules = [...new Set(aRows.map(r => r.anchor).filter(Boolean))];
+  const moduleStats = modules.map(m => {
+    const rows = aRows.filter(r => r.anchor === m);
+    return {
+      name: m,
+      done: rows.filter(r => r.status === '已完成').length,
+      total: rows.length
+    };
+  }).sort((x, y) => y.total - x.total);
+  $('ov_module_list').innerHTML = moduleStats.length
+    ? moduleStats.map(s => {
+        const w = s.total ? (s.done / s.total * 100) : 0;
+        return `<div class="module-row">
+          <span class="module-name">${s.name}</span>
+          <div class="module-bar-container"><div class="module-bar-fill" style="width:${w}%"></div></div>
+          <span class="module-count">${s.done}/${s.total}</span>
+        </div>`;
+      }).join('')
+    : '<p class="text-sm text-gray-400">尚無資料</p>';
+
+  // 最近動態
+  const recent = aRows
+    .filter(r => r.updated_at)
+    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))
+    .slice(0, 6);
+  $('ov_recent_list').innerHTML = recent.length
+    ? recent.map(r => {
+        const initial = (r.updated_by || '?').charAt(0).toUpperCase();
+        return `<div class="recent-item">
+          <div class="avatar-mini">${initial}</div>
+          <div class="meta">
+            <div class="who">${r.updated_by || '—'}</div>
+            <div class="what">更新「${(r.name || '(未命名)').replace(/</g,'&lt;')}」</div>
+            <div class="when">${fmtDate(r.updated_at)}</div>
+          </div>
+        </div>`;
+      }).join('')
+    : '<p class="text-sm text-gray-400 py-4 text-center">尚無更新紀錄 · 部署後會即時顯示團隊動態</p>';
+
+  // 級別分佈
+  const tierCounts = { A: 0, B: 0, C: 0, D: 0, X: 0 };
+  masterRows.forEach(r => { if (tierCounts[r.tier] != null) tierCounts[r.tier]++; });
+  const totalMaster = Object.values(tierCounts).reduce((a, b) => a + b, 0);
+  $('ov_master_total').textContent = totalMaster.toLocaleString();
+  const maxCount = Math.max(...Object.values(tierCounts), 1);
+  const tierLabel = {
+    A: '客製深度提案', B: '高優先半客製', C: '標準 EDM', D: '公版批量', X: '排除不開發'
+  };
+  $('ov_tier_dist').innerHTML = ['A','B','C','D','X'].map(t => {
+    const n = tierCounts[t];
+    const w = Math.max(n / maxCount * 100, 6);
+    const p = totalMaster ? Math.round(n / totalMaster * 100) : 0;
+    return `<div class="tier-dist-row">
+      <div class="tier-dist-label">
+        <span class="tier-badge tier-${t}" data-tip="${TIER_TIPS[t]}">${t}</span>
+        ${tierLabel[t]}
+      </div>
+      <div class="tier-dist-bar tier-${t}" style="width:${w}%">${n.toLocaleString()}</div>
+      <span class="tier-dist-pct">${p}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderAll() {
+  renderFilters();
+  renderTable();
+  renderProgress();
+  $('loadingState').classList.add('hidden');
+}
+
+function renderFilters() {
+  const tab = TABS[state.currentTab];
+  const allKeys = tab.sections.flatMap(s => s.fields.map(f => f.key));
+  const hasIndustry = allKeys.includes('industry') || allKeys.includes('industry_internal');
+  const hasAnchor = allKeys.includes('anchor');
+  const hasServiceFit = allKeys.includes('service_fit');
+  const hasTier = allKeys.includes('tier');
+  const hasMarket = allKeys.includes('market');
+  const hasRegion = allKeys.includes('region');
+  const hasAssignee = allKeys.includes('assignee');
+  const hasStatus = allKeys.includes('status');
+  $('filterIndustry').style.display = hasIndustry ? '' : 'none';
+  $('filterAnchor').style.display = hasAnchor ? '' : 'none';
+  $('filterServiceFit').style.display = hasServiceFit ? '' : 'none';
+  $('filterTier').style.display = hasTier ? '' : 'none';
+  $('filterMarket').style.display = hasMarket ? '' : 'none';
+  $('filterRegion').style.display = hasRegion ? '' : 'none';
+  $('filterAssignee').style.display = hasAssignee ? '' : 'none';
+  $('filterStatus').style.display = hasStatus ? '' : 'none';
+  // master 是自動匯入的資料庫，不開放手動新增（B/C/D/X 層都屬 master）
+  const backend = (tab && tab.backendSheet) || state.currentTab;
+  $('addBtn').style.display = backend === 'companies_master' ? 'none' : '';
+
+  if (hasIndustry) {
+    const field = allKeys.includes('industry') ? 'industry' : 'industry_internal';
+    const industries = [...new Set(state.rows.map(r => r[field]).filter(Boolean))].sort();
+    const cur = $('filterIndustry').value;
+    $('filterIndustry').innerHTML = '<option value="">全部產業</option>' + industries.map(i => `<option${i===cur?' selected':''}>${i}</option>`).join('');
+  }
+  if (hasAnchor) {
+    const anchors = [...new Set(state.rows.map(r => r.anchor).filter(Boolean))].sort();
+    const cur = $('filterAnchor').value;
+    $('filterAnchor').innerHTML = '<option value="">全部服務模組</option>' + anchors.map(a => `<option${a===cur?' selected':''}>${a}</option>`).join('');
+  }
+}
+
+function filteredRows() {
+  const f = state.filters;
+  return state.rows.filter(r => {
+    if (f.search) {
+      const s = f.search.toLowerCase();
+      const hay = ((r.name||'') + ' ' + (r.ticker||'') + ' ' + (r.brand||'')).toLowerCase();
+      if (!hay.includes(s)) return false;
+    }
+    if (f.industry) {
+      const v = r.industry || r.industry_internal || '';
+      if (v !== f.industry) return false;
+    }
+    if (f.anchor && r.anchor !== f.anchor) return false;
+    if (f.assignee && r.assignee !== f.assignee) return false;
+    if (f.status && r.status !== f.status) return false;
+    if (f.tier && r.tier !== f.tier) return false;
+    if (f.market && r.market !== f.market) return false;
+    if (f.region && r.region !== f.region) return false;
+    if (f.serviceFit) {
+      const tags = (r.service_fit ? String(r.service_fit).split(',').map(s => s.trim()) : []);
+      if (!tags.includes(f.serviceFit)) return false;
+    }
+    return true;
+  });
+}
+
+function renderTable() {
+  const tab = TABS[state.currentTab];
+  const cols = tab.columns;
+  $('tableHead').innerHTML = '<tr>' + cols.map(c => `<th style="min-width:${c.width||'auto'}">${c.label}</th>`).join('') + '</tr>';
+
+  const rows = filteredRows();
+  if (!rows.length) {
+    $('tableBody').innerHTML = '';
+    $('emptyState').classList.remove('hidden');
+    return;
+  }
+  $('emptyState').classList.add('hidden');
+
+  $('tableBody').innerHTML = rows.map(r => {
+    const cells = cols.map(c => {
+      const v = r[c.key];
+      if (c.type === 'status') {
+        const s = v || '未開始';
+        return `<td><span class="status-badge status-${s}"><span class="status-dot"></span>${s}</span></td>`;
+      }
+      if (c.type === 'date') return `<td class="text-gray-500">${fmtDate(v)}</td>`;
+      if (c.type === 'chips') {
+        const tags = (v ? String(v).split(',') : []).map(t => t.trim()).filter(Boolean);
+        return `<td>${tags.length ? tags.map(t => `<span class="chip-tag">${t}</span>`).join('') : '<span class="text-gray-300">—</span>'}</td>`;
+      }
+      if (c.type === 'tier') {
+        const t = v || '—';
+        const tip = TIER_TIPS[t] || '';
+        return `<td><span class="tier-badge tier-${t}" data-tip="${tip}">${t}</span></td>`;
+      }
+      if (c.type === 'number') {
+        return `<td class="text-right">${v !== '' && v != null ? v : '<span class="text-gray-300">—</span>'}</td>`;
+      }
+      return `<td>${v ? String(v).replace(/</g,'&lt;') : '<span class="text-gray-300">—</span>'}</td>`;
+    }).join('');
+    return `<tr onclick="openPanel('${r.id}')">${cells}</tr>`;
+  }).join('');
+}
+
+function renderProgress() {
+  const total = state.rows.length;
+  const done = state.rows.filter(r => r.status === '已完成').length;
+  $('progressText').textContent = `${done} / ${total}`;
+  $('progressFill').style.width = total ? (done / total * 100) + '%' : '0%';
+}
+
+function openPanel(id) {
+  const tab = TABS[state.currentTab];
+  const row = id ? state.rows.find(r => String(r.id) === String(id)) : {};
+  state.editingId = id || null;
+
+  $('panelTitle').textContent = id ? (row.name || row.brand || '(未命名)') : '新增資料';
+  $('panelSubtitle').textContent = id ? `ID: ${row.id}  ·  更新者: ${row.updated_by || '—'}` : '請填寫資料';
+  $('deleteBtn').classList.toggle('hidden', !id);
+  const backend = (tab && tab.backendSheet) || state.currentTab;
+  const canPromote = backend === 'companies_master' && id && row.tier !== 'A';
+  $('promoteBtn').classList.toggle('hidden', !canPromote);
+
+  const html = tab.sections.map((sec, i) => {
+    const filled = sec.fields.filter(f => isValueFilled(f, row[f.key])).length;
+    const total = sec.fields.length;
+    const cls = filled === total && total > 0 ? ' complete' : '';
+    return `
+      <details class="section-accordion"${i === 0 ? ' open' : ''}>
+        <summary>
+          <span class="chev">›</span>
+          <span class="sec-name">${sec.title}</span>
+          <span class="sec-count${cls}" data-sec="${i}">${filled}/${total}</span>
+        </summary>
+        <div class="section-body">
+          ${sec.fields.map(f => fieldHtml(f, row[f.key])).join('')}
+        </div>
+      </details>
+    `;
+  }).join('');
+  $('panelBody').innerHTML = html;
+  $('panelOverall').classList.remove('hidden');
+  updatePanelProgress();
+
+  $('panel').classList.add('open');
+  $('panelOverlay').classList.add('open');
+}
+
+function isValueFilled(f, val) {
+  if (val == null || val === '') return false;
+  if (f.type === 'multiselect') return String(val).split(',').map(s => s.trim()).filter(Boolean).length > 0;
+  return String(val).trim().length > 0;
+}
+
+function isFieldFilledLive(f) {
+  if (f.type === 'multiselect') {
+    const group = document.querySelector(`[data-key="${f.key}"][data-type="multiselect"]`);
+    return !!(group && group.querySelectorAll('input[type=checkbox]:checked').length > 0);
+  }
+  const el = document.getElementById(`field-${f.key}`);
+  if (!el) return false;
+  const v = el.value;
+  return !!(v && String(v).trim());
+}
+
+function updatePanelProgress() {
+  const tab = TABS[state.currentTab];
+  let totalAll = 0, filledAll = 0;
+  tab.sections.forEach((sec, i) => {
+    const filled = sec.fields.filter(isFieldFilledLive).length;
+    const total = sec.fields.length;
+    totalAll += total; filledAll += filled;
+    const badge = $('panelBody').querySelector(`.sec-count[data-sec="${i}"]`);
+    if (badge) {
+      badge.textContent = `${filled}/${total}`;
+      badge.classList.toggle('complete', filled === total && total > 0);
+    }
+  });
+  const pct = totalAll ? Math.round(filledAll / totalAll * 100) : 0;
+  $('panelOverallFill').style.width = pct + '%';
+  $('panelOverallText').textContent = `${filledAll} / ${totalAll} (${pct}%)`;
+}
+
+function fieldHtml(f, val) {
+  val = val == null ? '' : String(val).replace(/"/g, '&quot;');
+  const name = `field-${f.key}`;
+  if (f.type === 'select') {
+    return `<div class="field"><label>${f.label}${f.required?' *':''}</label>
+      <select id="${name}" data-key="${f.key}">
+        ${f.options.map(o => `<option value="${o}"${o === val ? ' selected' : ''}>${o || '—'}</option>`).join('')}
+      </select></div>`;
+  }
+  if (f.type === 'multiselect') {
+    const picked = val ? val.split(',').map(s => s.trim()) : [];
+    return `<div class="field"><label>${f.label}</label>
+      <div class="chip-group" data-key="${f.key}" data-type="multiselect">
+        ${f.options.map(o => `
+          <label class="chip-opt${picked.includes(o) ? ' checked' : ''}">
+            <input type="checkbox" value="${o}"${picked.includes(o) ? ' checked' : ''} onchange="this.parentElement.classList.toggle('checked', this.checked)">
+            ${o}
+          </label>
+        `).join('')}
+      </div></div>`;
+  }
+  if (f.type === 'textarea') {
+    return `<div class="field"><label>${f.label}</label>
+      <textarea id="${name}" data-key="${f.key}" placeholder="${f.placeholder || ''}">${val}</textarea></div>`;
+  }
+  const type = f.type || 'text';
+  return `<div class="field"><label>${f.label}${f.required?' *':''}</label>
+    <input id="${name}" data-key="${f.key}" type="${type}" value="${val}" placeholder="${f.placeholder || ''}"></div>`;
+}
+
+function closePanel() {
+  $('panel').classList.remove('open');
+  $('panelOverlay').classList.remove('open');
+  $('panelOverall').classList.add('hidden');
+  state.editingId = null;
+}
+
+async function saveCurrent() {
+  const tab = TABS[state.currentTab];
+  const fields = {};
+  $('panelBody').querySelectorAll('[data-key]').forEach(el => {
+    if (el.dataset.type === 'multiselect') {
+      const picked = Array.from(el.querySelectorAll('input[type=checkbox]:checked')).map(i => i.value);
+      fields[el.dataset.key] = picked.join(',');
+    } else {
+      fields[el.dataset.key] = el.value;
+    }
+  });
+
+  // basic validation
+  for (const sec of tab.sections) {
+    for (const f of sec.fields) {
+      if (f.required && !fields[f.key]) {
+        toast(`請填寫「${f.label}」`, true);
+        return;
+      }
+    }
+  }
+
+  const saveBtn = $('saveBtn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = '儲存中⋯';
+  try {
+    const user = state.currentUser || 'unknown';
+    if (!isConfigured()) {
+      // Preview 模式：更新本地狀態
+      if (state.editingId) {
+        const idx = state.rows.findIndex(r => String(r.id) === String(state.editingId));
+        if (idx >= 0) state.rows[idx] = { ...state.rows[idx], ...fields, updated_at: new Date().toISOString(), updated_by: user };
+      } else {
+        state.rows.push({ id: 'A' + Date.now(), ...fields, updated_at: new Date().toISOString(), updated_by: user });
+      }
+      toast('已儲存（預覽模式）');
+      closePanel();
+      renderAll();
+      return;
+    }
+    const backend = (tab && tab.backendSheet) || state.currentTab;
+    const body = state.editingId
+      ? { action: 'update', tab: backend, id: state.editingId, fields, user }
+      : { action: 'create', tab: backend, fields, user };
+    const res = await api('POST', null, body);
+    if (res.error) throw new Error(res.error);
+    toast('已儲存');
+    closePanel();
+    await loadData();
+  } catch (err) {
+    toast('儲存失敗：' + err.message, true);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = '儲存';
+  }
+}
+
+async function promoteToA() {
+  const row = state.rows.find(r => String(r.id) === String(state.editingId));
+  if (!row) return;
+  if (!confirm(`將「${row.name}」升為我的目標（A 級）？\n\n此動作會在 A 級建立新資料，並把這家公司在總庫的級別改為 A。`)) return;
+
+  const promoteBtn = $('promoteBtn');
+  promoteBtn.disabled = true;
+  promoteBtn.textContent = '處理中⋯';
+  try {
+    const fields = {
+      name: row.name,
+      ticker: row.ticker,
+      industry: row.industry_internal || '',
+      hq: row.region || '',
+      anchor: '其他',
+      status: '未開始'
+    };
+    if (!isConfigured()) {
+      toast('升為目標（預覽模式，未寫入 Sheet）');
+      closePanel();
+      return;
+    }
+    const res = await api('POST', null, { action: 'create', tab: 'companies_a', fields, user: state.currentUser });
+    if (res.error) throw new Error(res.error);
+    await api('POST', null, { action: 'update', tab: 'companies_master', id: state.editingId, fields: { tier: 'A' }, user: state.currentUser });
+    toast('已升為我的目標 🎯');
+    closePanel();
+    await loadData();
+  } catch (err) {
+    toast('升級失敗：' + err.message, true);
+  } finally {
+    promoteBtn.disabled = false;
+    promoteBtn.textContent = '🎯 升為我的目標';
+  }
+}
+
+async function deleteCurrent() {
+  if (!state.editingId) return;
+  if (!confirm('確定刪除這筆資料嗎？此動作無法復原。')) return;
+  try {
+    const tab = TABS[state.currentTab];
+    const backend = (tab && tab.backendSheet) || state.currentTab;
+    const res = await api('POST', null, { action: 'delete', tab: backend, id: state.editingId });
+    if (res.error) throw new Error(res.error);
+    toast('已刪除');
+    closePanel();
+    await loadData();
+  } catch (err) {
+    toast('刪除失敗：' + err.message, true);
+  }
+}
+
+// Event bindings
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.currentTab = btn.dataset.tab;
+    state.filters = { search: '', industry: '', anchor: '', assignee: '', status: '', serviceFit: '', tier: '', market: '', region: '' };
+    $('searchBox').value = '';
+    $('filterIndustry').value = '';
+    $('filterAnchor').value = '';
+    $('filterAssignee').value = '';
+    $('filterStatus').value = '';
+    $('filterServiceFit').value = '';
+    $('filterTier').value = '';
+    $('filterMarket').value = '';
+    $('filterRegion').value = '';
+    loadData();
+  });
+});
+
+$('searchBox').addEventListener('input', e => { state.filters.search = e.target.value; renderTable(); });
+$('filterIndustry').addEventListener('change', e => { state.filters.industry = e.target.value; renderTable(); });
+$('filterAnchor').addEventListener('change', e => { state.filters.anchor = e.target.value; renderTable(); });
+$('filterAssignee').addEventListener('change', e => { state.filters.assignee = e.target.value; renderTable(); });
+$('filterStatus').addEventListener('change', e => { state.filters.status = e.target.value; renderTable(); });
+$('filterServiceFit').addEventListener('change', e => { state.filters.serviceFit = e.target.value; renderTable(); });
+$('filterTier').addEventListener('change', e => { state.filters.tier = e.target.value; renderTable(); });
+$('filterMarket').addEventListener('change', e => { state.filters.market = e.target.value; renderTable(); });
+$('filterRegion').addEventListener('change', e => { state.filters.region = e.target.value; renderTable(); });
+
+function updateMoreFiltersCount() {
+  const f = state.filters;
+  const count = [f.industry, f.anchor, f.assignee, f.serviceFit, f.market, f.region].filter(Boolean).length;
+  const badge = $('moreFiltersCount');
+  if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
+  else { badge.classList.add('hidden'); }
+}
+
+// Re-render wrapper: also updates filter-count badge
+const _origRenderTable = renderTable;
+renderTable = function() { _origRenderTable(); updateMoreFiltersCount(); };
+
+$('moreFiltersBtn').addEventListener('click', () => {
+  $('filterDrawer').classList.toggle('hidden');
+});
+
+$('clearFiltersBtn').addEventListener('click', () => {
+  ['industry','anchor','assignee','serviceFit','market','region'].forEach(k => state.filters[k] = '');
+  ['filterIndustry','filterAnchor','filterAssignee','filterServiceFit','filterMarket','filterRegion'].forEach(id => $(id).value = '');
+  renderTable();
+});
+$('refreshBtn').addEventListener('click', loadData);
+$('addBtn').addEventListener('click', () => openPanel(null));
+$('panelOverlay').addEventListener('click', closePanel);
+$('panelBody').addEventListener('input', updatePanelProgress);
+$('panelBody').addEventListener('change', updatePanelProgress);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+// ================== User identity (localStorage) ==================
+function populateUserUI() {
+  // Login modal buttons
+  $('userModalButtons').innerHTML = USERS.map(u =>
+    `<button class="user-btn" data-user="${u}">${u}</button>`
+  ).join('');
+  $('userModal').querySelectorAll('.user-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyUser(btn.dataset.user, true));
+  });
+  // Filter dropdown
+  const filterSel = $('filterAssignee');
+  filterSel.innerHTML = '<option value="">全部負責人</option>' +
+    USERS.map(u => `<option>${u}</option>`).join('');
+}
+
+function initCurrentUser() {
+  const saved = localStorage.getItem('tracker_currentUser');
+  if (saved && USERS.includes(saved)) {
+    applyUser(saved, false);
+  } else {
+    showUserModal(true); // required on first visit
+  }
+}
+
+function applyUser(user, allowDismiss) {
+  state.currentUser = user;
+  $('userDisplay').textContent = user;
+  localStorage.setItem('tracker_currentUser', user);
+  hideUserModal();
+}
+
+function showUserModal(isFirstTime) {
+  const modal = $('userModal');
+  const close = $('userModalClose');
+  close.classList.toggle('hidden', isFirstTime); // 首次必選
+  modal.classList.add('show');
+}
+
+function hideUserModal() {
+  $('userModal').classList.remove('show');
+}
+
+$('userModalClose').addEventListener('click', hideUserModal);
+$('switchUserBtn').addEventListener('click', () => showUserModal(false));
+$('tierHelpBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('tierHelpPopover').classList.toggle('hidden');
+});
+document.addEventListener('click', (e) => {
+  const pop = $('tierHelpPopover');
+  if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target.id !== 'tierHelpBtn') {
+    pop.classList.add('hidden');
+  }
+});
+
+// Boot
+populateUserUI();
+initCurrentUser();
+loadData();
+</script>
+</body>
+</html>

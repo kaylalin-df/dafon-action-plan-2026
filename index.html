@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大豐環保 · 2026 永續行銷儀表板</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: linear-gradient(180deg, #f5f5f7 0%, #ecfdf5 100%);
+    min-height: 100vh; color: #1d1d1f;
+    display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+  }
+  .wrap { max-width: 880px; width: 100%; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #6e6e73; font-weight: 600; }
+  h1 { font-size: 38px; font-weight: 600; letter-spacing: -0.025em; margin: 14px 0 10px; line-height: 1.2; color: #0c1f17; }
+  .lead { font-size: 16px; color: #57534e; line-height: 1.6; max-width: 640px; margin-bottom: 36px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  a.card {
+    display: block; background: #fff; border-radius: 18px; padding: 24px 28px;
+    border: 1px solid #f0f0f3; text-decoration: none; color: inherit;
+    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.06); border-color: #a7f3d0; }
+  .card-row { display: flex; align-items: center; gap: 18px; }
+  .icon {
+    width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff; font-weight: 700;
+  }
+  .icon.a { background: linear-gradient(135deg, #34d399, #10b981); }
+  .icon.b { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+  .icon.c { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+  .body { flex: 1; min-width: 0; }
+  .tag { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; }
+  .a + .body .tag { color: #047857; }
+  .b ~ .body .tag { color: #1e40af; }
+  .c ~ .body .tag { color: #6b21a8; }
+  h3 { font-size: 18px; font-weight: 600; margin: 4px 0 4px; letter-spacing: -0.01em; }
+  .desc { font-size: 13px; color: #6e6e73; line-height: 1.55; }
+  .arrow { color: #c7c7cc; font-size: 22px; flex-shrink: 0; transition: transform 0.18s, color 0.18s; }
+  a.card:hover .arrow { color: #10b981; transform: translateX(4px); }
+  .foot { margin-top: 36px; text-align: center; font-size: 12px; color: #86868b; }
+  .foot a { color: #6e6e73; text-decoration: none; border-bottom: 1px dashed #c7c7cc; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow" style="color:#059669;">Da Fon Environmental · Sustainability Marketing</p>
+  <h1>2026 永續行銷儀表板</h1>
+  <p class="lead">7 個月的客戶開發行動計畫、客戶追蹤工具與整體進度儀表板。資料儲存在你本機 localStorage，不會上雲。</p>
+
+  <div class="grid">
+    <a class="card" href="action_plan0508.html">
+      <div class="card-row">
+        <div class="icon a">📋</div>
+        <div class="body">
+          <span class="tag" style="color:#047857;">v0508 · 主要使用</span>
+          <h3>2026 客戶開發行動計畫</h3>
+          <p class="desc">以「客戶開發 / 數位行銷 / 內容製作 / 經營結案」四大面向切入，含 7 個月任務、3 客群 × ABC 矩陣、12 KPI 監控。</p>
+        </div>
+        <span class="arrow">›</span>
+      </div>
+    </a>
+
+    <a class="card" href="customer_tracker.html">
+      <div class="card-row">
+        <div class="icon b">🎯</div>
+        <div class="body">
+          <span class="tag" style="color:#1e40af;">客戶追蹤工具</span>
+          <h3>Customer Tracker</h3>
+          <p class="desc">A 級核心 50 家、B 級模板 250 家、C 級儲備池的開發狀態追蹤介面。</p>
+        </div>
+        <span class="arrow">›</span>
+      </div>
+    </a>
+
+    <a class="card" href="dashboard_2026H2.html">
+      <div class="card-row">
+        <div class="icon c">📊</div>
+        <div class="body">
+          <span class="tag" style="color:#6b21a8;">H2 整體儀表板</span>
+          <h3>2026 H2 Dashboard</h3>
+          <p class="desc">下半年（6–12 月）三客群開發進度、KPI 概覽與行動節奏總覽。</p>
+        </div>
+        <span class="arrow">›</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="foot">內部使用 · 大豐環保行銷部</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 循環行銷服務 行動計畫</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif; background: #f5f5f7; color: #1d1d1f; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .chevron { transform: rotate(90deg); }
+  .chevron { transition: transform 0.2s ease; }
+  .card { background: #ffffff; border-radius: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.04); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+  .month-dot { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+  table { border-collapse: separate; border-spacing: 0; }
+  table th, table td { padding: 10px 14px; text-align: left; font-size: 14px; }
+  table th { background: #f5f5f7; font-weight: 600; color: #6e6e73; }
+  table tr + tr td { border-top: 1px solid #f0f0f3; }
+  .step-num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: #1d1d1f; color: #fff; font-size: 11px; font-weight: 600; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 10px; margin-top: 2px; }
+  .hoverlift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .hoverlift:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.06), 0 8px 20px rgba(0,0,0,0.06); }
+
+  /* Tracker UI */
+  .toolbar { background: #1d1d1f; color: white; padding: 14px 20px; border-radius: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; position: sticky; top: 12px; z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .toolbar button { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.15); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: background 0.15s; font-family: inherit; }
+  .toolbar button:hover { background: rgba(255,255,255,0.22); }
+  .toolbar button.primary { background: #10b981; border-color: #10b981; }
+  .toolbar button.primary:hover { background: #059669; }
+  .toolbar button.danger { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); }
+  .toolbar .last-saved { font-size: 12px; color: #a1a1a6; margin-left: auto; }
+  .toolbar .overall { font-size: 12px; color: #fff; background: rgba(16,185,129,0.2); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(16,185,129,0.4); }
+
+  .step-cb { margin-right: 10px; accent-color: #10b981; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; margin-top: 3px; }
+  li[data-step-id].done > span:not(.step-num) { opacity: 0.45; text-decoration: line-through; }
+  li[data-step-id].done .step-num { background: #10b981; }
+
+  .section-tools { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .note-btn { background: #f5f5f7; border: 1px solid #e5e5ea; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; color: #6e6e73; font-family: inherit; }
+  .note-btn:hover { background: #ebebf0; }
+  .note-btn.has-content { background: #dbeafe; color: #1e40af; border-color: #93c5fd; font-weight: 500; }
+  .note-panel { margin-top: 10px; display: none; }
+  .note-panel.open { display: block; }
+  .note-panel textarea { width: 100%; padding: 12px; border: 1px solid #e5e5ea; border-radius: 10px; font-size: 13px; font-family: inherit; min-height: 80px; resize: vertical; line-height: 1.6; }
+  .note-panel textarea:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+  .note-meta { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+
+  .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d2d2d7; margin-right: 10px; vertical-align: middle; transition: background 0.2s; }
+  .status-dot.partial { background: #f59e0b; }
+  .status-dot.done { background: #10b981; }
+
+  .month-progress { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: #6e6e73; margin-left: 12px; }
+  .progress-bar { width: 90px; height: 6px; background: #e5e5ea; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #10b981; transition: width 0.3s; }
+  .progress-text { font-weight: 500; color: #1d1d1f; min-width: 42px; text-align: right; }
+
+  .kpi-input { width: 80px; padding: 6px 10px; border: 1px solid #e5e5ea; border-radius: 6px; font-size: 13px; text-align: right; font-family: inherit; }
+  .kpi-input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.15); }
+
+  @media print {
+    .toolbar, .section-tools, .step-cb { display: none !important; }
+    details { break-inside: avoid; }
+    details > div { display: block !important; }
+    summary { list-style: none; }
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- Header -->
+<header class="max-w-6xl mx-auto px-6 pt-14 pb-10">
+  <div class="flex items-center justify-between">
+    <div>
+      <p class="text-xs tracking-widest text-gray-500 uppercase mb-2">Da Fon Environmental · Sustainability Marketing</p>
+      <h1 class="text-4xl font-semibold tracking-tight">2026 循環行銷服務 行動計畫</h1>
+      <p class="text-gray-500 mt-2">5 月 — 12 月 · 上市櫃、中大型未上市、國際品牌 三軸並行</p>
+    </div>
+    <div class="text-right text-sm text-gray-400">
+      <div>v1.0 · 2026.04.22</div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 pb-24 space-y-8">
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button onclick="exportReport()" class="primary">📊 產出進度報告</button>
+  <button onclick="exportData()">💾 備份 JSON</button>
+  <button onclick="importData()">📂 匯入備份</button>
+  <button onclick="window.print()">🖨️ 列印 / PDF</button>
+  <button onclick="resetData()" class="danger">♻️ 重置</button>
+  <input type="file" id="import-file" accept=".json" style="display:none">
+  <span class="overall" id="overall-progress">總進度 0/0</span>
+  <span class="last-saved" id="last-saved">尚未儲存</span>
+</div>
+
+<!-- PART 1 -->
+<section class="card p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <span class="tag bg-gray-900 text-white">PART 1</span>
+    <h2 class="text-2xl font-semibold tracking-tight">兩個關鍵決策</h2>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <!-- Q1 -->
+    <div class="border border-gray-100 rounded-2xl p-6 hoverlift">
+      <p class="text-xs text-gray-500 mb-2">Q1</p>
+      <h3 class="text-lg font-semibold mb-3">公版 vs 客製提案？</h3>
+      <p class="text-gray-700 mb-4">三層混打，不是二選一。時間有限，但「全客製」浪費、「全公版」命中率低。</p>
+      <table class="w-full">
+        <thead>
+          <tr><th>層級</th><th>對象</th><th>做法</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>L1</b> 客製</td><td>A 層 50 家</td><td>產業客製 + 紙本</td></tr>
+          <tr><td><b>L2</b> 半客製</td><td>B 層 200 家</td><td>3 套產業模板</td></tr>
+          <tr><td><b>L3</b> 公版</td><td>C 層 800+ 家</td><td>EDM + UTM 追蹤</td></tr>
+        </tbody>
+      </table>
+      <p class="text-xs text-gray-500 mt-4">L3 撈魚 → L2 升級 → L1 提案成交。這是漏斗，不是選擇題。</p>
+    </div>
+
+    <!-- Q2 -->
+    <div class="border border-gray-100 rounded-2xl p-6 hoverlift">
+      <p class="text-xs text-gray-500 mb-2">Q2</p>
+      <h3 class="text-lg font-semibold mb-3">中部先還是全台同步？</h3>
+      <p class="text-gray-700 mb-4">中部打地基、北部抓決策、南部看訊號。</p>
+      <ul class="space-y-3 text-sm">
+        <li><b class="text-gray-900">中部</b>　台達電、友達、群創、大立光、勤美等總部 → 實地拜訪是差異化武器</li>
+        <li><b class="text-gray-900">北部</b>　70% 上市櫃 ESG 決策在台北 → EDM + 線上 + 月度北上集中</li>
+        <li><b class="text-gray-900">南部</b>　台塑、中油、鋼鐵業 → 有訊號再出手</li>
+      </ul>
+      <p class="text-xs text-gray-500 mt-4">ESG 採購決策不分區，但「能開車去」的差異要用出來。</p>
+    </div>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section class="card p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <span class="tag bg-gray-900 text-white">PART 2</span>
+    <h2 class="text-2xl font-semibold tracking-tight">三大客群定位</h2>
+  </div>
+
+  <table class="w-full">
+    <thead>
+      <tr><th>客群</th><th>驅動力</th><th>痛點</th><th>我方切入點</th><th>主打服務</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>① 上市櫃</b></td>
+        <td>金管會揭露、永續報告書</td>
+        <td>要量化、要背書</td>
+        <td>減碳量、回收量、ISO 14064-1</td>
+        <td>回收專案 + 成果報告 + 再生禮品</td>
+      </tr>
+      <tr>
+        <td><b>② 中大型未上市</b><br><span class="text-xs text-gray-500">（網銀型）</span></td>
+        <td>利害關係人壓力</td>
+        <td>想做但無 ESG 團隊</td>
+        <td>一條龍代工 + 行銷素材</td>
+        <td>循環教育 + 再生禮贈品</td>
+      </tr>
+      <tr>
+        <td><b>③ 知名連鎖 / 國際品牌</b></td>
+        <td>品牌形象、消費者互動</td>
+        <td>需話題性、門市導流</td>
+        <td>聯名策展、民眾參與</td>
+        <td>聯名回收箱 + 教育策展 + 共創內容</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="text-xs text-gray-500 mt-4">⚠︎ 三類客群開發信文案完全不同，不能共用一版。</p>
+</section>
+
+<!-- PART 3 -->
+<section class="card p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <span class="tag bg-gray-900 text-white">PART 3</span>
+    <h2 class="text-2xl font-semibold tracking-tight">月度執行 Dashboard</h2>
+    <span class="text-xs text-gray-400 ml-auto">點擊每月卡片展開詳細行動步驟</span>
+  </div>
+
+  <!-- Timeline Strip -->
+  <div class="flex items-center justify-between mb-8 px-2 py-4 bg-gray-50 rounded-xl overflow-x-auto">
+    <div class="flex items-center gap-4 min-w-max">
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">5</div><div class="text-xs mt-1 text-gray-600">基建</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">6</div><div class="text-xs mt-1 text-gray-600">首發</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">7</div><div class="text-xs mt-1 text-gray-600">深耕</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">8</div><div class="text-xs mt-1 text-gray-600">擴散</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">9</div><div class="text-xs mt-1 text-gray-600">聯名</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">10</div><div class="text-xs mt-1 text-gray-600">落地</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">11</div><div class="text-xs mt-1 text-gray-600">收單</div></div>
+      <div class="w-8 h-px bg-gray-300"></div>
+      <div class="text-center"><div class="month-dot bg-gray-900 text-white">12</div><div class="text-xs mt-1 text-gray-600">結案</div></div>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+
+    <!-- 5月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden group">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">5</span>
+        <div class="flex-1">
+          <div class="font-semibold">5 月 · 基建月 Foundation</div>
+          <div class="text-sm text-gray-500">子彈上膛，不開火 · 名單建置、素材準備、社創平台登錄、廣告上線</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 名單建置｜目標 1,500+ 家</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>公開資訊觀測站（mops.twse.com.tw）下載上市櫃企業清冊</span></li>
+            <li class="flex"><span class="step-num">2</span><span>篩選已發布永續報告書者（約 1,000+ 家），交叉比對實收資本額 20 億以上</span></li>
+            <li class="flex"><span class="step-num">3</span><span>中華徵信所 TOP 5000 取得中大型未上市企業名單（網銀型目標）</span></li>
+            <li class="flex"><span class="step-num">4</span><span>研究 30 家國際品牌在台分公司（LUSH、MUJI、Starbucks、IKEA、UNIQLO、Patagonia…）</span></li>
+            <li class="flex"><span class="step-num">5</span><span>分層標記：L1（50 家）、L2（200 家）、L3（1000+ 家）</span></li>
+            <li class="flex"><span class="step-num">6</span><span>補齊欄位：產業別、資本額、ESG 報告最新年度、決策窗口職稱（永續長/ESG 主管/採購/品牌）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② 素材準備｜4 份文案模板</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>撰寫公版 EDM（約 300 字 + 電子型錄 CTA + 循環產品頁 UTM）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>3 套產業模板：製造業、零售連鎖、科技業（關鍵字可替換）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>EDM 視覺範本 HTML（Apple 簡約風，每封含 3 個點擊目標）</span></li>
+            <li class="flex"><span class="step-num">4</span><span>A/B test 兩版主旨：功能型 vs 情境型（如「讓 ESG 報告多一頁實績」）</span></li>
+            <li class="flex"><span class="step-num">5</span><span>每個模板 + 客群配一組 UTM 追蹤連結</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 案例包裝｜3 份一頁式</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>THERMOS：門市回收量、減碳量、門市數、檔期曝光</span></li>
+            <li class="flex"><span class="step-num">2</span><span>爭鮮：rPET 醬油碟、rPP DIY 存錢筒轉化數據</span></li>
+            <li class="flex"><span class="step-num">3</span><span>網銀國際：2026–2028 循環教育專案 Material Hunting 季主題</span></li>
+            <li class="flex"><span class="step-num">4</span><span>設計 1 頁式 PDF + 同步上架官網案例區</span></li>
+            <li class="flex"><span class="step-num">5</span><span>取得客戶掛名 / 引用同意書（書面留底）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">④ 工具上線｜EDM + CRM</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>註冊 MailerLite 或 Brevo（免費版可寄 1,000 封 / 月起）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>匯入名單並分標籤：產業 / 層級 / 狀態 / 地區</span></li>
+            <li class="flex"><span class="step-num">3</span><span>HubSpot CRM Free 或 Notion 管線（Pipeline）設定</span></li>
+            <li class="flex"><span class="step-num">4</span><span>週報模板：連動 EDM 開信率、會議數、提案數、簽約數</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">⑤ 廣告投放｜NT$30,000 測試</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>Google Search 關鍵字：「永續禮贈品」「ESG 回收」「rPET 客製」「循環經濟方案」</span></li>
+            <li class="flex"><span class="step-num">2</span><span>Meta 受眾：行銷 / 採購 / HR / ESG 相關職稱 × 中大型企業</span></li>
+            <li class="flex"><span class="step-num">3</span><span>LinkedIn 受眾：永續長、CSR 主管、Brand Director</span></li>
+            <li class="flex"><span class="step-num">4</span><span>兩個落地頁加上表單（Typeform / Google Form）+ GA4 + Meta Pixel 追蹤</span></li>
+            <li class="flex"><span class="step-num">5</span><span>廣告素材主軸：THERMOS / 爭鮮實績數字 + 循環產品視覺</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4">
+          <h4 class="font-semibold mb-3 text-emerald-900">⑥ 【新增】社會創新平台登錄｜取得 Buying Power 採購資格</h4>
+          <p class="text-xs text-emerald-800 mb-3">為何放 5 月？審核需 1–2 個月，5 月啟動才能在 Q3–Q4 採購高峰前取得資格 → 讓想走 Buying Power 採購獎的企業「找得到我們」。</p>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>前往「社會創新平台」<a href="https://si.taiwan.gov.tw" class="underline text-emerald-700">si.taiwan.gov.tw</a> 了解登錄條件（經濟部中小及新創企業署主管）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>準備自我揭露 5 面向內容：產品服務、工作機會、財務結構、社會影響、環境影響</span></li>
+            <li class="flex"><span class="step-num">3</span><span>撰寫大豐環保循環經濟服務敘述，扣合 SDGs（建議 SDG 12 責任消費與生產、SDG 13 氣候行動）</span></li>
+            <li class="flex"><span class="step-num">4</span><span>蒐集佐證資料：年度回收量、減碳量、合作企業案例、員工人數、re-box / zero zero 服務說明</span></li>
+            <li class="flex"><span class="step-num">5</span><span>送出申請 → 審核期間持續追蹤進度（約 1–2 個月）</span></li>
+            <li class="flex"><span class="step-num">6</span><span>通過後：官網、EDM、提案書加註「社會創新組織」標章；更新 LinkedIn 公司頁</span></li>
+            <li class="flex"><span class="step-num">7</span><span>主動研究歷年 Buying Power 得獎企業名單 → 列入 L1 優先開發（他們有持續採購社創組織的 KPI）</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>名單 ≥ 1,500｜模板完成 100%｜廣告上線｜社創平台送件完成
+        </div>
+      </div>
+    </details>
+
+    <!-- 6月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">6</span>
+        <div class="flex-1">
+          <div class="font-semibold">6 月 · 首發月 Launch</div>
+          <div class="text-sm text-gray-500">大量撒網 + 中部實地 · EDM 首波、紙本、LinkedIn 觸達</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 上市櫃 L3 公版 EDM｜500 封</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>分批寄送（每日 ≤ 100 封，避免 Spam 判定）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>最佳時段：週二～週四 10:00 / 14:00</span></li>
+            <li class="flex"><span class="step-num">3</span><span>即時監測：開信率、點擊率、退信率</span></li>
+            <li class="flex"><span class="step-num">4</span><span>點擊者（Hot Lead）24 小時內個人化跟進（Email + LinkedIn 雙管）</span></li>
+            <li class="flex"><span class="step-num">5</span><span>未開信者 7 天後寄第二封（換主旨 + 換 CTA）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② 中部 A 層紙本 + 拜訪｜20 家</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>從 A 層 50 家篩出中部 20 家（台中、彰化、新竹南）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>包裹內容：2026 型錄 + 手寫卡片 + 樣品（rPP 筆 / rPET 碟擇一）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>寄出前 1 天 Email 預告「本週將寄達一份循環禮物」</span></li>
+            <li class="flex"><span class="step-num">4</span><span>寄出後 3 天電話追蹤（非追業績，而是「確認有收到」）</span></li>
+            <li class="flex"><span class="step-num">5</span><span>成功約訪：1 週內實地拜訪，帶 Demo Kit + 3 模組組合方案書</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 中大型未上市 L2 半客製 EDM｜100 封</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>依產業別套用模板（零售 / 製造 / 科技）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>替換關鍵字：公司名、產業痛點、同業案例引用</span></li>
+            <li class="flex"><span class="step-num">3</span><span>寄送後追蹤開信 + 點擊</span></li>
+            <li class="flex"><span class="step-num">4</span><span>高意願者升級 L1 客製提案（進入 7 月深耕名單）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">④ 國際品牌 LinkedIn 觸達｜30 人</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>搜索關鍵職稱：Sustainability Manager / CSR Director / Brand Manager / ESG Lead</span></li>
+            <li class="flex"><span class="step-num">2</span><span>篩選在台分公司或 APAC Regional HQ</span></li>
+            <li class="flex"><span class="step-num">3</span><span>個人化 Connection Note（≤ 300 字元，強調「在地循環經濟夥伴」）</span></li>
+            <li class="flex"><span class="step-num">4</span><span>連線成功 3 天後發首訊 + 1 份相關品牌案例</span></li>
+            <li class="flex"><span class="step-num">5</span><span>CRM 登錄 → 每月固定回訪</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>開信率 ≥ 25%｜點擊率 ≥ 5%｜紙本回應率 ≥ 15%｜會議 8 場
+        </div>
+      </div>
+    </details>
+
+    <!-- 7月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">7</span>
+        <div class="flex-1">
+          <div class="font-semibold">7 月 · 深耕月 Engage</div>
+          <div class="text-sm text-gray-500">永續報告書撰寫高峰前黃金窗口 · 上市櫃 Q3 啟動 ESG 採購</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 上市櫃 L3 第二波 EDM</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>新主題：「讓 ESG 報告書多一頁實績 —— 3 個月落地方案」</span></li>
+            <li class="flex"><span class="step-num">2</span><span>對 6 月未開信者重寄（換主旨 + 換寄件人名）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>對 6 月有點擊未回覆者改寄客製化跟進信</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② A 級客戶 L1 客製提案｜首批 10 家</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>挑選標準：EDM 有點擊 + 產業符合 + 近兩年永續報告書提及回收 / 循環</span></li>
+            <li class="flex"><span class="step-num">2</span><span>逐家研究其永續報告書 → 找出「未揭露但可改善」的缺口</span></li>
+            <li class="flex"><span class="step-num">3</span><span>產業別客製三模組組合（回收行動 + 循環教育 + 再生禮品）</span></li>
+            <li class="flex"><span class="step-num">4</span><span>附 1,000 / 10,000 階梯報價與交期</span></li>
+            <li class="flex"><span class="step-num">5</span><span>約 30 分鐘提案會議 → 會後 48 小時內寄追蹤信 + 會議紀要</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 中大型未上市 內容行銷</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>LinkedIn 撰寫 2 篇長文（循環經濟案例深度解析）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>電子報：網銀國際 Material Hunting 案例</span></li>
+            <li class="flex"><span class="step-num">3</span><span>貼文 tag 相關品牌 / 決策者，提升觸及</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">④ 國際品牌首波聯名提案｜3 家</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>鎖定：LUSH、MUJI、Starbucks Taiwan</span></li>
+            <li class="flex"><span class="step-num">2</span><span>研究各品牌近兩年 CSR 報告 / ESG 承諾 → 找對齊點</span></li>
+            <li class="flex"><span class="step-num">3</span><span>客製聯名提案：回收箱 + 教育策展 + 共創社群內容</span></li>
+            <li class="flex"><span class="step-num">4</span><span>建議試點規模：2 週快閃 × 3 門市</span></li>
+            <li class="flex"><span class="step-num">5</span><span>三路送達：LinkedIn + 官網表單 + 紙本掛號</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>A 層提案 10 份｜聯名提案 3 份｜月度簽約 1–2 家
+        </div>
+      </div>
+    </details>
+
+    <!-- 8月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">8</span>
+        <div class="flex-1">
+          <div class="font-semibold">8 月 · 擴散月 Amplify</div>
+          <div class="text-sm text-gray-500">內容放大 · 白皮書、PR、廣告第二輪</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 2026 上半年成果白皮書</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>彙整 H1 數據：回收量、減碳量、合作品牌數、客戶案例</span></li>
+            <li class="flex"><span class="step-num">2</span><span>設計 10–15 頁 PDF（Apple 簡約風，英中雙語更好）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>官網 Gated Download（填表下載）→ 作為名單蒐集機制</span></li>
+            <li class="flex"><span class="step-num">4</span><span>社群 + LinkedIn + EDM 三路曝光</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② PR 投稿｜天下永續、CSRone、環境資訊中心</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>撰寫 3 篇不同角度稿件（產業趨勢 / 技術案例 / 品牌合作）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>聯繫各媒體編輯窗口（建立記者關係）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>提供獨家數據 / 專訪機會</span></li>
+            <li class="flex"><span class="step-num">4</span><span>發布後二次擴散：社群、EDM、官網首頁</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 廣告第二輪</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>白皮書作為 Lead Magnet（填表才能下載）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>Meta + LinkedIn 新素材上線（案例型 + 數據型）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>優化 5 月表現差的關鍵字 / 受眾</span></li>
+            <li class="flex"><span class="step-num">4</span><span>依 ROI 決定預算追加（建議維持 NT$30,000 / 月）</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>白皮書下載 ≥ 200｜PR 曝光 2 則｜新增管線 ≥ 15 家
+        </div>
+      </div>
+    </details>
+
+    <!-- 9月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">9</span>
+        <div class="flex-1">
+          <div class="font-semibold">9 月 · 聯名月 Co-brand</div>
+          <div class="text-sm text-gray-500">國際品牌聯名提案黃金期 · Q4 檔期定案</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 聯名策展提案第二波</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>目標：新光三越、誠品、全家、無印良品</span></li>
+            <li class="flex"><span class="step-num">2</span><span>結合 Q4 檔期：週年慶、聖誕、跨年、農曆新年前導</span></li>
+            <li class="flex"><span class="step-num">3</span><span>提案門市快閃活動 + 回收箱 + 聯名再生贈品</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② 國際品牌談定 1–2 家試點</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>針對 7 月提案後有回應者深度協商</span></li>
+            <li class="flex"><span class="step-num">2</span><span>確認：活動期間、門市數、KPI 指標、費用結構</span></li>
+            <li class="flex"><span class="step-num">3</span><span>簽 MOU（意向書）→ 10 月執行</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 上市櫃年末禮贈品提案</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>鎖定有員工禮 / 客戶禮 / 股東禮需求者（尾牙前關鍵窗口）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>客製 LOGO 雕刻 + 包裝樣品</span></li>
+            <li class="flex"><span class="step-num">3</span><span>10/15 前下單，保留生產與交期彈性</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">④ 中大型未上市｜年度回顧式提案</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>整理 2026 合作成果（回收量、活動、曝光）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>提 2027 延續 / 擴大方案</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>聯名試點 1 家簽約｜禮贈品提案 15 份｜Q4 收單 3 家
+        </div>
+      </div>
+    </details>
+
+    <!-- 10月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">10</span>
+        <div class="flex-1">
+          <div class="font-semibold">10 月 · 落地月 Activate</div>
+          <div class="text-sm text-gray-500">聯名上線 · 2027 年度大客戶鎖定 · 永續獎項報名</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 聯名活動上線</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>國際品牌聯名回收箱活動正式啟動</span></li>
+            <li class="flex"><span class="step-num">2</span><span>每週實況內容產出（IG Reels、LinkedIn Post、品牌轉發）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>媒體邀請現場採訪 → PR 擴散</span></li>
+            <li class="flex"><span class="step-num">4</span><span>蒐集消費者參與數據（回收量、打卡數、會員數）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② 2027 年度框架提案｜上市櫃</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>鎖定已有合作基礎的客戶（續約+擴大）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>提 2027 年度框架合約（趕 Q4 預算編列期）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>協助客戶走內部採購流程（提供正式報價單、成果報告）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 永續獎項報名</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>「TCSA 台灣企業永續獎」報名（注意截止日，通常為年中）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>整理年度成果佐證資料（回收量、合作客戶、社會影響）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>已於 5 月登錄社創平台 → 作為 Buying Power 被採購對象爭取曝光</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>聯名活動媒體曝光 5 則｜2027 框架提案 10 份｜新簽約 2 家
+        </div>
+      </div>
+    </details>
+
+    <!-- 11月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">11</span>
+        <div class="flex-1">
+          <div class="font-semibold">11 月 · 收單月 Close</div>
+          <div class="text-sm text-gray-500">2027 預算鎖定戰 · 北上密集拜訪週</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 上市櫃決策層面對面收尾</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>北上密集拜訪週 × 2（每次 3–4 天，集中見 8–10 家）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>提出 2027 預算定案版提案</span></li>
+            <li class="flex"><span class="step-num">3</span><span>協助窗口走內部採購簽核流程（提供所有必要文件）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② 中大型未上市｜續簽 / 新簽</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>發續約確認信（強調歷年成果）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>對未簽者發最後提案（強調預算截止）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 品牌 2027 Q1–Q2 檔期預約</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>提前鎖定：母親節、地球日、畢業季檔期</span></li>
+            <li class="flex"><span class="step-num">2</span><span>簽 LOI 鎖定檔期與規模</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">④ 年末感謝信 + 成果 infographic</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>設計 1 張客戶可轉發的成果 infographic</span></li>
+            <li class="flex"><span class="step-num">2</span><span>寄送感謝卡（手寫更佳）</span></li>
+            <li class="flex"><span class="step-num">3</span><span>邀請合作下一年</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>Q1/2027 簽約 5 家｜續約率 ≥ 80%｜年度回顧簡報交付
+        </div>
+      </div>
+    </details>
+
+    <!-- 12月 -->
+    <details class="border border-gray-100 rounded-2xl overflow-hidden">
+      <summary class="p-5 flex items-center gap-4 hover:bg-gray-50">
+        <span class="month-dot bg-gray-900 text-white">12</span>
+        <div class="flex-1">
+          <div class="font-semibold">12 月 · 結案月 Review</div>
+          <div class="text-sm text-gray-500">結算 + 口碑轉介 · 2027 行動計劃</div>
+        </div>
+        <span class="chevron text-gray-400">›</span>
+      </summary>
+      <div class="px-6 pb-6 pt-2 border-t border-gray-100 space-y-5 text-sm">
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">① 各客戶年度成果報告</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>逐家產出 PDF 客製報告（回收量 / 減碳量 / 曝光數據）</span></li>
+            <li class="flex"><span class="step-num">2</span><span>親送或線上簡報（重點客戶面對面）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">② 轉介機制</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>滿意客戶訪談 → 取得 Testimonial 同意</span></li>
+            <li class="flex"><span class="step-num">2</span><span>請求 2 家同業轉介</span></li>
+            <li class="flex"><span class="step-num">3</span><span>轉介者回饋機制（折扣 / 禮品 / 額外服務）</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">③ 內部年度戰報</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>全年 KPI 達成率報告給主管</span></li>
+            <li class="flex"><span class="step-num">2</span><span>2027 行動計劃提案</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-3 text-gray-900">④ 媒體年度案例合輯</h4>
+          <ul class="space-y-2 text-gray-700">
+            <li class="flex"><span class="step-num">1</span><span>彙整 10 大案例</span></li>
+            <li class="flex"><span class="step-num">2</span><span>投稿商周、天下、遠見年度永續特輯</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-900 text-white rounded-xl p-4 text-sm">
+          <b>KPI｜</b>成果報告交付率 100%｜轉介名單 ≥ 20 家｜2027 H1 管線價值定額
+        </div>
+      </div>
+    </details>
+
+  </div>
+</section>
+
+<!-- PART 4 -->
+<section class="card p-8">
+  <div class="flex items-center gap-3 mb-6">
+    <span class="tag bg-gray-900 text-white">PART 4</span>
+    <h2 class="text-2xl font-semibold tracking-tight">年度 KPI 監控</h2>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-8">
+    <div>
+      <h3 class="font-semibold mb-4">量化目標（5–12 月總計）</h3>
+      <table class="w-full">
+        <thead>
+          <tr><th>指標</th><th>目標</th><th>警戒</th><th>實績</th></tr>
+        </thead>
+        <tbody id="kpi-tbody">
+          <tr data-kpi="edm_sent"><td>EDM 寄送</td><td>3,500 封</td><td>&lt; 2,500</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="edm_open"><td>EDM 開信率</td><td>≥ 25%</td><td>&lt; 18%</td><td><input class="kpi-input" type="text" placeholder="%"></td></tr>
+          <tr data-kpi="form_conv"><td>官網表單轉換</td><td>150 份</td><td>&lt; 80</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="meetings"><td>提案會議</td><td>70 場</td><td>&lt; 40</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="brochures"><td>紙本型錄</td><td>200 份</td><td>—</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="new_clients"><td>新簽約</td><td>15 家</td><td>&lt; 8</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="renewal"><td>續約率</td><td>≥ 80%</td><td>&lt; 60%</td><td><input class="kpi-input" type="text" placeholder="%"></td></tr>
+          <tr data-kpi="cobrand"><td>聯名活動</td><td>2 場</td><td>&lt; 1</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="pr"><td>媒體 / PR 曝光</td><td>10 則</td><td>&lt; 5</td><td><input class="kpi-input" type="text" placeholder="0"></td></tr>
+          <tr data-kpi="si_platform"><td>社創平台登錄</td><td>完成</td><td>—</td><td><input class="kpi-input" type="text" placeholder="狀態"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h3 class="font-semibold mb-4">每週回報表欄位</h3>
+      <div class="bg-gray-50 rounded-2xl p-6 font-mono text-xs leading-7 text-gray-700">
+        ┌───────────────────────────────────────────┐<br>
+        │ 本週動作 │ 本週成果 │ 下週計劃 │ 風險 │<br>
+        ├───────────────────────────────────────────┤<br>
+        │ EDM 寄送 │ 開信/點擊 │ 重點拜訪 │ 卡關 │<br>
+        │ 拜訪場次 │ 提案數 │ 素材產出 │ &nbsp; │<br>
+        │ 新進管線 │ 簽約進度 │ 活動節點 │ &nbsp; │<br>
+        └───────────────────────────────────────────┘
+      </div>
+
+      <div class="mt-6 bg-amber-50 border border-amber-100 rounded-xl p-5 text-sm">
+        <h4 class="font-semibold text-amber-900 mb-2">讓「找到我們」成為結果的 3 件事</h4>
+        <ol class="list-decimal pl-5 space-y-1 text-amber-900">
+          <li><b>SEO</b>：循環產品/服務頁的關鍵字結構化 + 2026 案例更新</li>
+          <li><b>內容佈局</b>：官網新增「案例故事」「白皮書下載」區塊</li>
+          <li><b>口碑背書</b>：THERMOS / 爭鮮 影片或掛名推薦</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<section class="card p-8 bg-gradient-to-br from-gray-900 to-gray-700 text-white">
+  <h2 class="text-2xl font-semibold tracking-tight mb-4">下一步｜請選一個我立刻開工</h2>
+  <div class="grid md:grid-cols-2 gap-3 text-sm">
+    <div class="bg-white/10 rounded-xl p-4"><b>1.</b> 3 套產業 EDM 模板（製造 / 零售 / 科技）+ 公版</div>
+    <div class="bg-white/10 rounded-xl p-4"><b>2.</b> A 層 50 家名單雛形與聯絡窗口研究邏輯</div>
+    <div class="bg-white/10 rounded-xl p-4"><b>3.</b> 國際品牌聯名提案模板（LUSH / MUJI / Starbucks）</div>
+    <div class="bg-white/10 rounded-xl p-4"><b>4.</b> 社創平台登錄申請書初稿（含 5 面向敘述）</div>
+    <div class="bg-white/10 rounded-xl p-4"><b>5.</b> CRM 欄位設計 + 週報自動化樣板</div>
+    <div class="bg-white/10 rounded-xl p-4"><b>6.</b> 公版 EDM 文案 + 視覺 HTML 模板</div>
+  </div>
+</section>
+
+<p class="text-center text-xs text-gray-400 pt-4">Da Fon Environmental · 2026 H2 Customer Development Dashboard · Designed with 簡約 × 循環</p>
+
+</main>
+
+<script>
+(function() {
+  const KEY = 'dafon_dashboard_2026h2';
+  let state = loadState();
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch(e) { return {}; }
+  }
+
+  function saveState() {
+    state.meta = state.meta || {};
+    state.meta.lastSaved = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(state));
+    renderLastSaved();
+  }
+
+  function renderLastSaved() {
+    const el = document.getElementById('last-saved');
+    if (!el || !state.meta?.lastSaved) return;
+    const d = new Date(state.meta.lastSaved);
+    el.textContent = `最後儲存：${d.toLocaleString('zh-TW', { hour12: false })}`;
+  }
+
+  // ---- Inject interactive UI on every month section ----
+  document.querySelectorAll('main > section details').forEach(det => {
+    const dot = det.querySelector('.month-dot');
+    if (!dot) return;
+    const m = parseInt(dot.textContent.trim());
+    if (isNaN(m)) return;
+
+    det.querySelectorAll('h4').forEach((h4, sIdx) => {
+      const s = sIdx + 1;
+      const sectionId = `m${m}-s${s}`;
+      const parent = h4.parentElement;
+
+      // status dot at h4 start
+      const statusDot = document.createElement('span');
+      statusDot.className = 'status-dot';
+      statusDot.dataset.section = sectionId;
+      h4.prepend(statusDot);
+
+      // process steps
+      const ul = parent.querySelector('ul');
+      if (ul) {
+        ul.querySelectorAll('li').forEach((li, iIdx) => {
+          const stepId = `${sectionId}-${iIdx + 1}`;
+          li.dataset.stepId = stepId;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'step-cb';
+          cb.dataset.stepId = stepId;
+          cb.checked = !!state.steps?.[stepId]?.done;
+          if (cb.checked) li.classList.add('done');
+          cb.addEventListener('change', () => {
+            state.steps = state.steps || {};
+            state.steps[stepId] = { done: cb.checked, updated: new Date().toISOString() };
+            li.classList.toggle('done', cb.checked);
+            saveState();
+            updateSection(sectionId);
+            updateMonth(m);
+            updateOverall();
+          });
+          li.prepend(cb);
+        });
+      }
+
+      // note button + panel
+      const tools = document.createElement('div');
+      tools.className = 'section-tools';
+      const noteBtn = document.createElement('button');
+      noteBtn.type = 'button';
+      noteBtn.className = 'note-btn';
+      const panel = document.createElement('div');
+      panel.className = 'note-panel';
+      const ta = document.createElement('textarea');
+      ta.placeholder = '輸入本項進度 / 遇到的問題 / 下一步...';
+      const meta = document.createElement('div');
+      meta.className = 'note-meta';
+
+      const existing = state.sections?.[sectionId];
+      ta.value = existing?.notes || '';
+      updateNoteBtn();
+      updateMeta();
+
+      function updateNoteBtn() {
+        const hasContent = !!ta.value.trim();
+        noteBtn.textContent = hasContent ? `📝 備註（已填寫）` : `📝 新增備註`;
+        noteBtn.classList.toggle('has-content', hasContent);
+      }
+      function updateMeta() {
+        const u = state.sections?.[sectionId]?.updated;
+        meta.textContent = u ? `最後更新：${new Date(u).toLocaleString('zh-TW', { hour12: false })}` : '';
+      }
+
+      ta.addEventListener('input', () => {
+        state.sections = state.sections || {};
+        state.sections[sectionId] = { notes: ta.value, updated: new Date().toISOString() };
+        updateNoteBtn();
+        updateMeta();
+        saveState();
+      });
+      noteBtn.addEventListener('click', () => panel.classList.toggle('open'));
+      if (ta.value.trim()) panel.classList.add('open');
+
+      panel.appendChild(ta);
+      panel.appendChild(meta);
+      tools.appendChild(noteBtn);
+      parent.appendChild(tools);
+      parent.appendChild(panel);
+
+      updateSection(sectionId);
+    });
+
+    // month progress in summary
+    const summaryTextDiv = det.querySelector('summary > div');
+    if (summaryTextDiv) {
+      const prog = document.createElement('div');
+      prog.className = 'month-progress';
+      prog.dataset.month = m;
+      prog.innerHTML = `<span class="progress-text">0/0</span><div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>`;
+      summaryTextDiv.appendChild(prog);
+    }
+    updateMonth(m);
+  });
+
+  function updateSection(sectionId) {
+    const steps = document.querySelectorAll(`li[data-step-id^="${sectionId}-"]`);
+    if (!steps.length) return;
+    const done = Array.from(steps).filter(li => li.classList.contains('done')).length;
+    const dot = document.querySelector(`.status-dot[data-section="${sectionId}"]`);
+    if (!dot) return;
+    dot.classList.remove('partial', 'done');
+    if (done === steps.length) dot.classList.add('done');
+    else if (done > 0) dot.classList.add('partial');
+  }
+
+  function updateMonth(m) {
+    const steps = document.querySelectorAll(`li[data-step-id^="m${m}-"]`);
+    const total = steps.length;
+    const done = Array.from(steps).filter(li => li.classList.contains('done')).length;
+    const pct = total ? Math.round(done * 100 / total) : 0;
+    const prog = document.querySelector(`.month-progress[data-month="${m}"]`);
+    if (!prog) return;
+    prog.querySelector('.progress-text').textContent = `${done}/${total}`;
+    prog.querySelector('.progress-fill').style.width = pct + '%';
+  }
+
+  function updateOverall() {
+    const all = document.querySelectorAll('li[data-step-id]');
+    const done = Array.from(all).filter(li => li.classList.contains('done')).length;
+    const el = document.getElementById('overall-progress');
+    if (el) el.textContent = `總進度 ${done}/${all.length}（${all.length ? Math.round(done*100/all.length) : 0}%）`;
+  }
+
+  // ---- KPI inputs ----
+  document.querySelectorAll('#kpi-tbody tr[data-kpi]').forEach(tr => {
+    const key = tr.dataset.kpi;
+    const input = tr.querySelector('.kpi-input');
+    if (!input) return;
+    input.value = state.kpi?.[key]?.actual || '';
+    input.addEventListener('input', () => {
+      state.kpi = state.kpi || {};
+      state.kpi[key] = { actual: input.value, updated: new Date().toISOString() };
+      saveState();
+    });
+  });
+
+  updateOverall();
+  renderLastSaved();
+
+  // ---- Export Markdown report ----
+  window.exportReport = function() {
+    const now = new Date();
+    let md = `# 2026 循環行銷服務 行動計畫 · 進度報告\n\n`;
+    md += `產出時間：${now.toLocaleString('zh-TW', { hour12: false })}\n\n`;
+
+    // Overall
+    const all = document.querySelectorAll('li[data-step-id]');
+    const totalDone = Array.from(all).filter(li => li.classList.contains('done')).length;
+    md += `## 總體進度\n\n`;
+    md += `- 步驟完成：${totalDone} / ${all.length}（${all.length ? Math.round(totalDone*100/all.length) : 0}%）\n\n`;
+
+    // KPI
+    md += `## KPI 實績\n\n`;
+    md += `| 指標 | 目標 | 警戒 | 實績 |\n|---|---|---|---|\n`;
+    document.querySelectorAll('#kpi-tbody tr[data-kpi]').forEach(tr => {
+      const c = tr.querySelectorAll('td');
+      const actual = tr.querySelector('.kpi-input')?.value?.trim() || '—';
+      md += `| ${c[0].textContent} | ${c[1].textContent} | ${c[2].textContent} | ${actual} |\n`;
+    });
+    md += `\n`;
+
+    // Per-month
+    md += `## 月度進度詳情\n\n`;
+    document.querySelectorAll('main > section details').forEach(det => {
+      const dot = det.querySelector('.month-dot');
+      if (!dot) return;
+      const m = parseInt(dot.textContent.trim());
+      if (isNaN(m)) return;
+      const title = det.querySelector('summary .font-semibold')?.textContent?.trim() || `${m} 月`;
+      const subtitle = det.querySelector('summary .text-sm.text-gray-500')?.textContent?.trim() || '';
+      const monthSteps = det.querySelectorAll('li[data-step-id]');
+      const monthDone = Array.from(monthSteps).filter(li => li.classList.contains('done')).length;
+      md += `### ${title}（${monthDone}/${monthSteps.length}）\n`;
+      if (subtitle) md += `*${subtitle}*\n\n`;
+
+      det.querySelectorAll('h4').forEach((h4, sIdx) => {
+        const sectionId = `m${m}-s${sIdx + 1}`;
+        const titleText = h4.textContent.replace(/^\s*/, '').trim();
+        md += `\n**${titleText}**\n\n`;
+
+        const ul = h4.parentElement.querySelector('ul');
+        if (ul) {
+          ul.querySelectorAll('li').forEach(li => {
+            const checked = li.classList.contains('done');
+            const clone = li.cloneNode(true);
+            clone.querySelectorAll('input, .step-num').forEach(n => n.remove());
+            const text = clone.textContent.replace(/\s+/g, ' ').trim();
+            md += `- [${checked ? 'x' : ' '}] ${text}\n`;
+          });
+        }
+
+        const notes = state.sections?.[sectionId]?.notes?.trim();
+        if (notes) {
+          md += `\n> **備註**：${notes.replace(/\n/g, '\n> ')}\n`;
+        }
+      });
+      md += `\n---\n\n`;
+    });
+
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `進度報告_${now.toISOString().slice(0,10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  window.exportData = function() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dashboard_backup_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  window.importData = function() {
+    const input = document.getElementById('import-file');
+    input.value = '';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (confirm('確定要用此備份覆蓋目前所有資料嗎？')) {
+            localStorage.setItem(KEY, JSON.stringify(imported));
+            location.reload();
+          }
+        } catch(err) {
+          alert('檔案格式錯誤，請選擇本工具匯出的 JSON 備份檔');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
+  window.resetData = function() {
+    if (confirm('確定重置所有勾選與備註？此操作無法復原。\n建議先「備份 JSON」再執行。')) {
+      localStorage.removeItem(KEY);
+      location.reload();
+    }
+  };
+})();
+</script>
+
+</body>
+</html>
